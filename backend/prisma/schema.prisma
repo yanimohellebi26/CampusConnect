@@ -1,0 +1,573 @@
+// This is your Prisma schema file for Campus Connect
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// IDENTITÉ & AUTHENTIFICATION
+// ============================================
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+  COMPANY
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+model User {
+  id                String      @id @default(cuid())
+  email             String      @unique
+  password_hash     String?
+  role              Role        @default(STUDENT)
+  status            UserStatus  @default(PENDING)
+  
+  // OAuth & SSO
+  github_id         String?     @unique
+  github_username   String?
+  github_token_enc  String?     @db.Text // Token chiffré
+  github_token_iv   String?
+  github_token_tag  String?
+  sso_id            String?     @unique
+  
+  // Metadata
+  email_verified    Boolean     @default(false)
+  last_login_at     DateTime?
+  created_at        DateTime    @default(now())
+  updated_at        DateTime    @updatedAt
+  
+  // Relations
+  profile           Profile?
+  projects          Project[]
+  resources         Resource[]
+  opportunities     Opportunity[]
+  applications      Application[]
+  reviews           InternshipReview[]
+  chat_messages     ChatMessage[]
+  chat_sessions     ChatSession[]
+  github_syncs      GitHubSync[]
+  ai_generations    AIGeneration[]
+  notifications     Notification[]
+  
+  @@index([email])
+  @@index([github_id])
+  @@index([role, status])
+}
+
+// ============================================
+// PROFILS & PORTFOLIO
+// ============================================
+
+model Profile {
+  id                String    @id @default(cuid())
+  user_id           String    @unique
+  
+  // Informations personnelles
+  first_name        String
+  last_name         String
+  bio_short         String?   @db.Text
+  bio_long          String?   @db.Text
+  avatar_url        String?
+  phone             String?
+  linkedin_url      String?
+  portfolio_url     String?
+  
+  // Localisation
+  city              String?
+  country           String?   @default("France")
+  
+  // Configuration
+  visibility        Json?     // Contrôle granulaire par champ
+  completion_score  Int       @default(0) // 0-100
+  
+  // Statistiques
+  profile_views     Int       @default(0)
+  reputation_points Int       @default(0)
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  // Relations
+  user              User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  experiences       Experience[]
+  education         Education[]
+  skills            Skill[]
+  documents         Document[]
+  
+  @@index([user_id])
+}
+
+model Experience {
+  id                String    @id @default(cuid())
+  profile_id        String
+  
+  title             String
+  company           String
+  location          String?
+  description       String?   @db.Text
+  category          String    // stage, alternance, job, freelance, benevolat
+  visibility        String    @default("public") // public, campus, connections, private
+  is_featured       Boolean   @default(false)
+  
+  start_date        DateTime
+  end_date          DateTime?
+  is_current        Boolean   @default(false)
+  
+  skills_used       String[]
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  profile           Profile   @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+  
+  @@index([profile_id])
+}
+
+model Education {
+  id                String    @id @default(cuid())
+  profile_id        String
+  
+  degree            String    // Licence, Master, Doctorat, etc.
+  field             String    // Informatique, Data Science, etc.
+  institution       String
+  location          String?
+  description       String?   @db.Text
+  
+  start_date        DateTime
+  end_date          DateTime?
+  is_current        Boolean   @default(false)
+  
+  grade             String?   // Mention, GPA, etc.
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  profile           Profile   @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+  
+  @@index([profile_id])
+}
+
+model Skill {
+  id                String    @id @default(cuid())
+  profile_id        String
+  
+  name              String
+  category          String    // languages, frameworks, tools, soft-skills
+  level             String    @default("intermediate") // beginner, intermediate, advanced, expert
+  years_experience  Int?
+  
+  endorsed_count    Int       @default(0)
+  
+  created_at        DateTime  @default(now())
+  
+  profile           Profile   @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+  
+  @@index([profile_id])
+  @@index([category])
+}
+
+model Document {
+  id                String    @id @default(cuid())
+  profile_id        String
+  
+  title             String
+  description       String?   @db.Text
+  file_url          String    // S3 URL
+  file_name         String
+  file_type         String    // pdf, docx, etc.
+  file_size         Int       // bytes
+  
+  category          String    // cv, cover_letter, certificate, other
+  visibility        String    @default("private")
+  
+  download_count    Int       @default(0)
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  profile           Profile   @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+  
+  @@index([profile_id])
+}
+
+// ============================================
+// PROJETS
+// ============================================
+
+enum ProjectStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum Visibility {
+  PUBLIC
+  CAMPUS
+  CONNECTIONS
+  PRIVATE
+}
+
+model Project {
+  id                    String         @id @default(cuid())
+  user_id               String
+  
+  title                 String
+  description           String         @db.Text
+  ai_generated_desc     String?        @db.Text
+  short_description     String?
+  
+  // GitHub Integration
+  github_url            String?
+  github_repo_id        Int?
+  github_synced_at      DateTime?
+  
+  // Metadata
+  technologies          String[]
+  tags                  String[]
+  status                ProjectStatus  @default(DRAFT)
+  visibility            Visibility     @default(PRIVATE)
+  
+  // Stats
+  stars                 Int            @default(0)
+  forks                 Int            @default(0)
+  views                 Int            @default(0)
+  
+  // Portfolio AI
+  relevance_score       Float?         // Score IA (0-100)
+  is_portfolio_featured Boolean        @default(false)
+  
+  // Media
+  cover_image_url       String?
+  demo_url              String?
+  video_url             String?
+  
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  
+  // Relations
+  user                  User           @relation(fields: [user_id], references: [id])
+  github_syncs          GitHubSync[]
+  members               ProjectMember[]
+  
+  @@index([user_id, status])
+  @@index([github_repo_id])
+  @@index([visibility])
+}
+
+model ProjectMember {
+  id                String    @id @default(cuid())
+  project_id        String
+  user_id           String
+  role              String    @default("member") // owner, maintainer, contributor, member
+  joined_at         DateTime  @default(now())
+  
+  project           Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  
+  @@unique([project_id, user_id])
+  @@index([project_id])
+}
+
+// ============================================
+// GITHUB INTEGRATION
+// ============================================
+
+enum SyncType {
+  IMPORT
+  PUBLISH
+  UPDATE
+}
+
+enum SyncStatus {
+  PENDING
+  IN_PROGRESS
+  SUCCESS
+  FAILED
+}
+
+model GitHubSync {
+  id                String      @id @default(cuid())
+  user_id           String
+  project_id        String
+  
+  sync_type         SyncType
+  status            SyncStatus  @default(PENDING)
+  error_message     String?     @db.Text
+  metadata          Json?
+  
+  synced_at         DateTime    @default(now())
+  
+  user              User        @relation(fields: [user_id], references: [id])
+  project           Project     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  
+  @@index([user_id])
+  @@index([project_id])
+  @@index([status])
+}
+
+// ============================================
+// RESSOURCES ACADÉMIQUES
+// ============================================
+
+model Resource {
+  id                String    @id @default(cuid())
+  user_id           String
+  
+  title             String
+  description       String?   @db.Text
+  file_url          String    // S3 URL
+  file_name         String
+  file_type         String    // pdf, pptx, etc.
+  file_size         Int
+  
+  // Metadata
+  course            String?
+  academic_year     String?
+  professor         String?
+  difficulty        String?   // easy, medium, hard
+  
+  type              String    // exam, correction, lecture, notes, other
+  visibility        Visibility @default(CAMPUS)
+  status            String    @default("pending") // pending, approved, rejected
+  
+  // OCR
+  has_ocr           Boolean   @default(false)
+  ocr_text          String?   @db.Text
+  
+  // Stats
+  views             Int       @default(0)
+  downloads         Int       @default(0)
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  user              User      @relation(fields: [user_id], references: [id])
+  
+  @@index([user_id])
+  @@index([type, status])
+  @@index([course, academic_year])
+}
+
+// ============================================
+// OPPORTUNITÉS & STAGES
+// ============================================
+
+model Opportunity {
+  id                String    @id @default(cuid())
+  user_id           String
+  
+  title             String
+  description       String    @db.Text
+  type              String    // stage, alternance, job, hackathon, benevolat
+  
+  company           String?
+  location          String?
+  remote            Boolean   @default(false)
+  
+  // Deadline & durée
+  deadline          DateTime?
+  start_date        DateTime?
+  duration_months   Int?
+  
+  // Matching
+  required_skills   String[]
+  preferred_skills  String[]
+  visibility        Visibility @default(CAMPUS)
+  status            String    @default("open") // open, closed, draft
+  
+  // Rémunération
+  salary_min        Int?
+  salary_max        Int?
+  currency          String    @default("EUR")
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  user              User      @relation(fields: [user_id], references: [id])
+  applications      Application[]
+  
+  @@index([user_id])
+  @@index([type, status])
+  @@index([deadline])
+}
+
+model Application {
+  id                String    @id @default(cuid())
+  opportunity_id    String
+  applicant_id      String
+  
+  status            String    @default("new") // new, viewed, interview, accepted, rejected
+  cover_letter      String?   @db.Text
+  notes             Json?
+  
+  applied_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  opportunity       Opportunity @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  applicant         User        @relation(fields: [applicant_id], references: [id])
+  
+  @@unique([opportunity_id, applicant_id])
+  @@index([opportunity_id])
+  @@index([applicant_id, status])
+}
+
+model InternshipReview {
+  id                String    @id @default(cuid())
+  user_id           String
+  
+  company           String
+  position          String
+  type              String    // stage, alternance, cdd
+  
+  // Période
+  start_date        DateTime
+  end_date          DateTime
+  
+  // Évaluations (1-5)
+  rating_missions   Int
+  rating_atmosphere Int
+  rating_management Int
+  rating_learning   Int
+  rating_overall    Int
+  
+  // Contenu
+  missions          String    @db.Text
+  skills_acquired   String[]
+  pros              String?   @db.Text
+  cons              String?   @db.Text
+  advice            String?   @db.Text
+  
+  // Rémunération
+  salary            Int?
+  currency          String    @default("EUR")
+  
+  // Options
+  is_anonymous      Boolean   @default(false)
+  is_approved       Boolean   @default(false)
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  user              User      @relation(fields: [user_id], references: [id])
+  
+  @@index([user_id])
+  @@index([company])
+  @@index([is_approved])
+}
+
+// ============================================
+// CHAT & COMMUNICATION
+// ============================================
+
+model ChatSession {
+  id                String    @id @default(cuid())
+  user_id           String
+  
+  session_type      String    @default("support") // support, portfolio, project, general
+  metadata          Json?
+  
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+  
+  user              User      @relation(fields: [user_id], references: [id])
+  messages          ChatMessage[]
+  
+  @@index([user_id])
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model ChatMessage {
+  id                String      @id @default(cuid())
+  session_id        String
+  user_id           String?
+  
+  role              MessageRole
+  content           String      @db.Text
+  actions           Json?       // Deep links suggérés
+  
+  tokens_used       Int?
+  
+  created_at        DateTime    @default(now())
+  
+  session           ChatSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  user              User?       @relation(fields: [user_id], references: [id])
+  
+  @@index([session_id])
+}
+
+// ============================================
+// INTELLIGENCE ARTIFICIELLE
+// ============================================
+
+enum GenerationType {
+  BIO
+  PROJECT_DESC
+  CV
+  README
+  PORTFOLIO
+  COVER_LETTER
+}
+
+model AIGeneration {
+  id                String          @id @default(cuid())
+  user_id           String
+  
+  generation_type   GenerationType
+  input_data        Json
+  output_data       Json
+  
+  model_used        String          // gpt-4-turbo, claude-3-sonnet
+  tokens_used       Int
+  cost_usd          Float
+  
+  quality_score     Float?
+  user_feedback     String?
+  
+  created_at        DateTime        @default(now())
+  
+  user              User            @relation(fields: [user_id], references: [id])
+  
+  @@index([user_id, generation_type])
+  @@index([created_at])
+}
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+
+model Notification {
+  id                String    @id @default(cuid())
+  user_id           String
+  
+  type              String    // message, opportunity, application, mention, etc.
+  title             String
+  content           String    @db.Text
+  link              String?
+  
+  is_read           Boolean   @default(false)
+  
+  created_at        DateTime  @default(now())
+  
+  user              User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  @@index([user_id, is_read])
+  @@index([created_at])
+}
