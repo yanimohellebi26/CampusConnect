@@ -1,5 +1,7 @@
 # Campus Connect
 
+[![CI](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml)
+
 > Plateforme collaborative intelligente pour relier étudiants, associations, équipes pédagogiques et partenaires d'un campus universitaire.
 
 ## Documentation
