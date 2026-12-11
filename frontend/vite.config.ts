@@ -54,7 +54,8 @@
       outDir: 'build',
     },
     server: {
-      port: 3000,
+      // 3000 est le port de l'API NestJS (VITE_API_BASE_URL)
+      port: 5173,
       open: true,
     },
   });
