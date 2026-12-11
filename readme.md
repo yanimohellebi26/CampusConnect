@@ -16,6 +16,15 @@
 - Catalogue de composants UI sous `frontend/src/components/ui/`.
 - Pages principales dans `frontend/src/pages/`.
 
+## Tests
+
+```bash
+cd backend
+npm ci
+npm test            # tests unitaires (Jest)
+npm run test:e2e    # test end-to-end de l'API (Jest + Supertest)
+```
+
 ## Contribution
 
 1. Mettre à jour le wiki thématique correspondant lors de toute évolution majeure.
