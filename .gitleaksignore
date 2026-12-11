@@ -1,0 +1,3 @@
+# Faux positif : badge CircleCI du modèle de README NestJS (jeton factice « abc123def456 »)
+efcf8e17019aea88d5d1f46930bccfbeb8f8d199:backend/README.md:generic-api-key:9
+backend/README.md:generic-api-key:9
