@@ -1,0 +1,14 @@
+# Dépendances
+node_modules/
+
+# Variables d'environnement (seuls les fichiers *.example sont versionnés)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+!*.local.example
+
+# Journaux et fichiers système
+*.log
+.DS_Store
