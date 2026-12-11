@@ -1,6 +1,11 @@
 # Dépendances
 node_modules/
 
+# Sorties de build et de tests (régénérées par npm run build / npm run test:cov)
+backend/dist/
+frontend/build/
+coverage/
+
 # Variables d'environnement (seuls les fichiers *.example sont versionnés)
 .env
 .env.*
