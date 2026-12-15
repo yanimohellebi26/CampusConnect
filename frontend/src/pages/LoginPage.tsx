@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, Chrome, AlertCircle } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Chrome, AlertCircle, Eye } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -16,7 +16,7 @@ interface LoginPageProps {
 
 export function LoginPage({ onNavigate }: LoginPageProps) {
   const navigate = useNavigate();
-  const { login, register, isLoading, error, clearError } = useAuth();
+  const { login, register, isLoading, error, clearError, enterVisitorMode } = useAuth();
   const [isSignup, setIsSignup] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
@@ -64,6 +64,12 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
       // L'erreur est déjà gérée par le hook useAuth
       console.error('Authentication error:', err);
     }
+  };
+
+  const handleVisitor = () => {
+    clearError();
+    enterVisitorMode();
+    navigate('/dashboard');
   };
 
   const handleSSOLogin = () => {
@@ -212,6 +218,17 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
               )}
             </Button>
           </form>
+
+          {/* Mode visiteur */}
+          <div className="space-y-2">
+            <Button variant="outline" className="w-full gap-2" onClick={handleVisitor} type="button">
+              <Eye className="w-4 h-4" />
+              Explorer en visiteur
+            </Button>
+            <p className="text-xs text-center text-muted-foreground">
+              Le compte de démonstration d'une étudiante, sans inscription. Rien n'est enregistré.
+            </p>
+          </div>
 
           {/* Toggle Sign Up / Login */}
           <div className="text-center text-sm">

@@ -7,6 +7,7 @@ import { Outlet } from 'react-router-dom';
 import { Navigation } from '../components/Navigation';
 import { Header } from '../components/Header';
 import { Chatbot } from '../components/Chatbot';
+import { VisitorBanner } from '../components/VisitorBanner';
 
 export function AppLayout() {
   return (
@@ -17,12 +18,14 @@ export function AppLayout() {
         onNavigate={(page) => window.location.href = `/${page}`} 
       />
 
-      {/* Main content area */}
-      <div className="ml-64 min-h-screen flex flex-col">
+      {/* Main content area (pt-16 : hauteur du Header, qui est en position fixe) */}
+      <div className="ml-64 pt-16 min-h-screen flex flex-col">
         {/* Header */}
         <Header 
           onToggleDarkMode={() => document.documentElement.classList.toggle('dark')} 
         />
+
+        <VisitorBanner />
 
         {/* Page content */}
         <main className="flex-1 p-6">

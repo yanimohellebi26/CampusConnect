@@ -17,3 +17,6 @@ coverage/
 # Journaux et fichiers système
 *.log
 .DS_Store
+
+# Lien local vers le projet Vercel
+.vercel

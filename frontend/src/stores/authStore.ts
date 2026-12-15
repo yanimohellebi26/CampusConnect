@@ -6,11 +6,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { authApi, User } from '../api/auth.api';
+import { SERVER_UNREACHABLE_MESSAGE, VISITOR_USER } from '../lib/visitor';
 
 interface AuthState {
   // État
   user: User | null;
   isAuthenticated: boolean;
+  /** Compte de démonstration : aucune requête au serveur, rien n'est enregistré. */
+  isVisitor: boolean;
   isLoading: boolean;
   error: string | null;
 
@@ -24,16 +27,18 @@ interface AuthState {
     role: 'student' | 'teacher' | 'admin';
   }) => Promise<void>;
   logout: () => Promise<void>;
+  enterVisitorMode: () => void;
   loadUser: () => Promise<void>;
   clearError: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       // État initial
       user: null,
       isAuthenticated: false,
+      isVisitor: false,
       isLoading: false,
       error: null,
 
@@ -51,7 +56,7 @@ export const useAuthStore = create<AuthState>()(
           });
         } catch (error: any) {
           set({
-            error: error.message || 'Erreur de connexion',
+            error: error?.code === 'NETWORK_ERROR' ? SERVER_UNREACHABLE_MESSAGE : error.message || 'Erreur de connexion',
             isLoading: false,
           });
           throw error;
@@ -72,15 +77,24 @@ export const useAuthStore = create<AuthState>()(
           });
         } catch (error: any) {
           set({
-            error: error.message || 'Erreur d\'inscription',
+            error: error?.code === 'NETWORK_ERROR' ? SERVER_UNREACHABLE_MESSAGE : error.message || 'Erreur d\'inscription',
             isLoading: false,
           });
           throw error;
         }
       },
 
+      // Mode visiteur
+      enterVisitorMode: () => {
+        set({ user: VISITOR_USER, isAuthenticated: true, isVisitor: true, isLoading: false, error: null });
+      },
+
       // Logout
       logout: async () => {
+        if (get().isVisitor) {
+          set({ user: null, isAuthenticated: false, isVisitor: false });
+          return;
+        }
         set({ isLoading: true });
         
         try {
@@ -96,6 +110,9 @@ export const useAuthStore = create<AuthState>()(
 
       // Charger utilisateur (au démarrage)
       loadUser: async () => {
+        if (get().isVisitor) {
+          return;
+        }
         if (!authApi.isAuthenticated()) {
           set({ isAuthenticated: false, user: null });
           return;
@@ -129,6 +146,7 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
+        isVisitor: state.isVisitor,
       }),
     }
   )

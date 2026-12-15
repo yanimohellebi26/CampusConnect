@@ -10,6 +10,7 @@ export const useAuth = () => {
   const {
     user,
     isAuthenticated,
+    isVisitor,
     isLoading,
     error,
     login,
@@ -17,6 +18,7 @@ export const useAuth = () => {
     logout,
     loadUser,
     clearError,
+    enterVisitorMode,
   } = useAuthStore();
 
   // Charger l'utilisateur au montage
@@ -30,6 +32,7 @@ export const useAuth = () => {
     // État
     user,
     isAuthenticated,
+    isVisitor,
     isLoading,
     error,
     
@@ -38,6 +41,7 @@ export const useAuth = () => {
     register,
     logout,
     clearError,
+    enterVisitorMode,
     
     // Helpers
     isStudent: user?.role === 'student',

@@ -4,6 +4,7 @@ import { ArrowRight, Users, Rocket, BookOpen, Star, CheckCircle, Github, Linkedi
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { useAuthStore } from '../stores/authStore';
 
 interface LandingPageProps {
   onNavigate?: (page: string) => void;
@@ -11,6 +12,7 @@ interface LandingPageProps {
 
 export function LandingPage({ onNavigate }: LandingPageProps) {
   const navigate = useNavigate();
+  const enterVisitorMode = useAuthStore((state) => state.enterVisitorMode);
   const features = [
     {
       icon: Users,
@@ -97,8 +99,15 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   Créer mon compte gratuitement
                   <ArrowRight className="w-5 h-5" />
                 </Button>
-                <Button size="lg" variant="outline" onClick={() => navigate('/dashboard')}>
-                  Découvrir
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() => {
+                    enterVisitorMode();
+                    navigate('/dashboard');
+                  }}
+                >
+                  Explorer en visiteur
                 </Button>
               </div>
               <div className="flex items-center gap-8 pt-4">
