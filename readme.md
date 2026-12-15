@@ -8,6 +8,14 @@
 
 Campus Connect veut réunir dans un seul espace ce que les étudiants trouvent aujourd'hui éparpillé : la vitrine de leurs projets, la recherche de coéquipiers, les annales partagées, les offres de stage et l'agenda du campus. Le dépôt contient **un prototype d'interface complet** (React + TypeScript, 18 pages) qui tourne sans serveur grâce à une API simulée, et **les fondations du backend** (NestJS, schéma de données Prisma de 17 tables, environnement Docker).
 
+![Tableau de bord en mode visiteur](docs/images/dashboard.webp)
+
+| Accueil | Projets | Générateur de portfolio |
+|---|---|---|
+| ![Page d'accueil avec le bouton « Explorer en visiteur »](docs/images/landing.webp) | ![Liste des projets avec filtres par technologie, catégorie et statut](docs/images/projects.webp) | ![Générateur de portfolio : choix du thème et saisie des projets](docs/images/portfolio-generator.webp) |
+
+*Captures de la démo en ligne (15/12/2026), en mode visiteur. Les noms, projets et chiffres affichés sont des données de démonstration.*
+
 ## Où en est le projet
 
 | Partie | État réel |
@@ -160,3 +168,7 @@ Prochaines étapes, d'après [`docs/wiki/architecture.md`](docs/wiki/architectur
 1. Mettre à jour le wiki thématique correspondant lors de toute évolution majeure.
 2. Documenter les décisions et points ouverts directement dans les fichiers concernés.
 3. Respecter la confidentialité des données et les exigences RGPD sur l'ensemble des modules.
+
+## Licence
+
+[MIT](LICENSE).
