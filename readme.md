@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml)
 
+**Démo en ligne : [campusconnect-tawny-six.vercel.app](https://campusconnect-tawny-six.vercel.app)**, bouton « Explorer en visiteur » (l'interface seule, sans serveur).
+
 > Plateforme collaborative pour les étudiants en informatique : profils, projets d'équipe, générateur de portfolio, ressources de cours, retours de stages, opportunités et événements du campus.
 
 Campus Connect veut réunir dans un seul espace ce que les étudiants trouvent aujourd'hui éparpillé : la vitrine de leurs projets, la recherche de coéquipiers, les annales partagées, les offres de stage et l'agenda du campus. Le dépôt contient **un prototype d'interface complet** (React + TypeScript, 18 pages) qui tourne sans serveur grâce à une API simulée, et **les fondations du backend** (NestJS, schéma de données Prisma de 17 tables, environnement Docker).
@@ -106,9 +108,10 @@ Le fichier compose démarre aussi Redis, Meilisearch, MinIO et pgAdmin avec `doc
 ## Utilisation
 
 1. Ouvrir http://localhost:5173 : page d'accueil publique.
-2. **Connexion** : en mode simulé, n'importe quelle adresse e-mail et un mot de passe d'au moins 4 caractères ouvrent la session de démonstration (« Sophie Martin »). Rien n'est envoyé à un serveur.
-3. Le menu latéral donne accès au tableau de bord, au profil, aux projets (filtres par technologie, catégorie et statut), aux discussions, aux ressources, aux retours de stages, aux opportunités et aux événements. L'assistant (bulle en bas à droite) est disponible sur toutes les pages.
-4. **Générateur de portfolio** (`/portfolio/generator`) : saisie du profil et des projets, choix d'un thème, prévisualisation. Les vitrines publiques sont servies sous `/portfolio/<pseudo>` et `/portfolio/<pseudo>/{minimal,dark,colorful,professional,glass}`.
+2. **Explorer en visiteur** (page d'accueil ou de connexion) : ouvre le compte de démonstration d'une étudiante (« Sophie Martin ») sans aucun appel au serveur. Un bandeau le signale ; « Quitter » ramène à l'accueil. C'est le parcours de la démo en ligne, qui n'a pas de backend.
+3. **Connexion** : en mode simulé, n'importe quelle adresse e-mail et un mot de passe d'au moins 4 caractères ouvrent la même session de démonstration. Rien n'est envoyé à un serveur.
+4. Le menu latéral donne accès au tableau de bord, au profil, aux projets (filtres par technologie, catégorie et statut), aux discussions, aux ressources, aux retours de stages, aux opportunités et aux événements. L'assistant (bulle en bas à droite) est disponible sur toutes les pages.
+5. **Générateur de portfolio** (`/portfolio/generator`) : saisie du profil et des projets, choix d'un thème, prévisualisation. Les vitrines publiques sont servies sous `/portfolio/<pseudo>` et `/portfolio/<pseudo>/{minimal,dark,colorful,professional,glass}`.
 
 Le mode réel (`VITE_USE_MOCK_API=false`) appelle `http://localhost:3000/api/v1/auth/*` : ces routes font partie des modules backend encore à écrire.
 
@@ -121,9 +124,13 @@ npm test               # tests unitaires (Jest)
 npm run test:e2e       # test end-to-end de l'API (Jest + Supertest)
 npm run lint:check     # ESLint, aucun avertissement toléré
 npm run format:check   # Prettier
+
+cd ../frontend
+npm ci
+npm test               # tests du store d'authentification et du mode visiteur (Vitest)
 ```
 
-La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) rejoue à chaque push : formatage, lint, validation du schéma Prisma, compilation et tests du backend ; build de production du frontend ; recherche de secrets dans tout l'historique avec gitleaks.
+La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) rejoue à chaque push : formatage, lint, validation du schéma Prisma, compilation et tests du backend ; tests et build de production du frontend ; recherche de secrets dans tout l'historique avec gitleaks.
 
 ## Résultats
 
