@@ -168,3 +168,7 @@ Prochaines étapes, d'après [`docs/wiki/architecture.md`](docs/wiki/architectur
 1. Mettre à jour le wiki thématique correspondant lors de toute évolution majeure.
 2. Documenter les décisions et points ouverts directement dans les fichiers concernés.
 3. Respecter la confidentialité des données et les exigences RGPD sur l'ensemble des modules.
+
+## Licence
+
+[MIT](LICENSE).
