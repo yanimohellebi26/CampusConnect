@@ -1,9 +1,7 @@
-import React from 'react';
-import { Briefcase, MapPin, Clock, Euro, TrendingUp, Star } from 'lucide-react';
+import { MapPin, Clock, Euro, TrendingUp } from 'lucide-react';
 import { Card } from '../components/ui/card';
-import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PrototypeButton } from '../components/PrototypeButton';
 
 export function OpportunitiesPage() {
   const opportunities = [
@@ -93,6 +91,10 @@ export function OpportunitiesPage() {
     }
   ];
 
+  const averageMatch = Math.round(
+    opportunities.reduce((total, opportunity) => total + opportunity.matchScore, 0) / opportunities.length,
+  );
+
   const getMatchColor = (score: number) => {
     if (score >= 90) return 'text-success';
     if (score >= 80) return 'text-primary';
@@ -112,12 +114,12 @@ export function OpportunitiesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Opportunités</h1>
-          <p className="text-muted-foreground">Découvrez les stages et alternances qui correspondent à votre profil</p>
+          <p className="text-muted-foreground">Offres fictives : les entreprises citées ne proposent pas ces postes ici</p>
         </div>
-        <Button className="gap-2">
+        <PrototypeButton className="gap-2">
           <TrendingUp className="w-4 h-4" />
           Mes candidatures
-        </Button>
+        </PrototypeButton>
       </div>
 
       {/* Quick Stats */}
@@ -135,7 +137,7 @@ export function OpportunitiesPage() {
           <div className="text-sm text-muted-foreground">Entretiens planifiés</div>
         </Card>
         <Card className="p-4">
-          <div className="text-2xl font-bold text-success">92%</div>
+          <div className="text-2xl font-bold text-success">{averageMatch}%</div>
           <div className="text-sm text-muted-foreground">Match moyen</div>
         </Card>
       </div>
@@ -143,7 +145,7 @@ export function OpportunitiesPage() {
       {/* Opportunities List */}
       <div className="space-y-4">
         {opportunities.map((opp, index) => (
-          <Card key={index} className="p-6 hover:shadow-lg transition-all group cursor-pointer">
+          <Card key={index} className="p-6 hover:shadow-lg transition-all group">
             <div className="flex gap-6">
               {/* Company Logo */}
               <div className="flex-shrink-0">
@@ -211,24 +213,12 @@ export function OpportunitiesPage() {
 
                 {/* Actions */}
                 <div className="flex gap-2 mt-4 pt-4 border-t border-border">
-                  <Button className="flex-1">
-                    Postuler maintenant
-                  </Button>
-                  <Button variant="outline">
-                    <Star className="w-4 h-4" />
-                  </Button>
+                  <PrototypeButton className="flex-1">Postuler maintenant</PrototypeButton>
                 </div>
               </div>
             </div>
           </Card>
         ))}
-      </div>
-
-      {/* Load More */}
-      <div className="text-center">
-        <Button variant="outline" size="lg">
-          Charger plus d'offres
-        </Button>
       </div>
     </div>
   );

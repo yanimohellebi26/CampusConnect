@@ -1,9 +1,37 @@
+export interface PortfolioProject {
+  id: string;
+  title: string;
+  description: string;
+  technologies: string[];
+  category?: string;
+  image?: string;
+  link?: string;
+}
+
+export interface PortfolioExperience {
+  id: string;
+  role: string;
+  company: string;
+  period: string;
+  description: string;
+  location?: string;
+  achievements?: string[];
+}
+
+export interface PortfolioEducation {
+  degree: string;
+  school: string;
+  period: string;
+  description?: string;
+}
+
 export interface PortfolioData {
   personalInfo: {
     name: string;
     title: string;
     bio: string;
     email: string;
+    avatar?: string;
     phone?: string;
     location?: string;
     github: string;
@@ -11,27 +39,12 @@ export interface PortfolioData {
     website: string;
   };
   skills: string[];
-  projects: Array<{
-    id?: string;
-    title: string;
-    description: string;
-    image?: string;
-    link?: string;
-    technologies?: string[];
-  }>;
-  experiences?: Array<{
-    id?: string;
-    title?: string;
-    role?: string;
-    company: string;
-    period: string;
-    description: string;
-  }>;
-  education?: Array<{
-    degree: string;
-    school?: string;
-    institution?: string;
-    period: string;
-    description?: string;
-  }>;
+  projects: PortfolioProject[];
+  experiences: PortfolioExperience[];
+  education: PortfolioEducation[];
+}
+
+/** Props communes aux thèmes ; sans `data`, ils affichent le profil de démonstration. */
+export interface PortfolioThemeProps {
+  data?: PortfolioData;
 }

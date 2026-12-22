@@ -23,23 +23,23 @@ const botResponses = [
   },
   {
     keywords: ['projet', 'projects', 'collaboration'],
-    response: "Dans la section 'Projets', vous pouvez créer de nouveaux projets, rejoindre des équipes et partager vos réalisations. Utilisez les filtres pour trouver des projets qui correspondent à vos compétences !",
+    response: "Dans la section 'Projets', vous pouvez chercher et filtrer les projets d'exemple, puis ouvrir la page de chacun. La création de projets n'est pas encore disponible dans ce prototype.",
   },
   {
     keywords: ['stage', 'internship', 'opportunité', 'job'],
-    response: "Consultez les sections 'Retours de stages' et 'Opportunités' pour découvrir des expériences partagées par d'autres étudiants et des offres de stages/emplois.",
+    response: "Consultez les sections 'Retours de stages' et 'Opportunités' pour voir des exemples d'avis et d'offres. Ces contenus sont fictifs et la candidature n'est pas encore disponible.",
   },
   {
     keywords: ['événement', 'event', 'hackathon', 'workshop'],
-    response: "La section 'Événements' liste tous les hackathons, workshops et conférences à venir. Vous pouvez vous inscrire directement et ajouter les événements à votre calendrier !",
+    response: "La section 'Événements' présente des exemples de hackathons, workshops et conférences, à filtrer par catégorie. L'inscription n'est pas encore disponible dans ce prototype.",
   },
   {
     keywords: ['profil', 'profile', 'compte', 'account'],
-    response: "Personnalisez votre profil dans la section 'Profil'. Ajoutez vos compétences, projets, et informations pour vous démarquer auprès de la communauté !",
+    response: "La section 'Profil' montre le profil de démonstration. Pour saisir vos propres informations, utilisez le 'Générateur Portfolio'.",
   },
   {
     keywords: ['ressource', 'resource', 'cours', 'tutorial', 'apprendre'],
-    response: "La section 'Ressources' contient des tutoriels, cours et documents partagés par la communauté. Vous pouvez également contribuer en ajoutant vos propres ressources !",
+    response: "La section 'Ressources' présente des exemples de cours, corrections et fiches, avec une recherche et des filtres. L'ajout de ressources n'est pas encore disponible.",
   },
 ];
 

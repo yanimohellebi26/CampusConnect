@@ -38,7 +38,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: <LandingPage onNavigate={(page) => window.location.href = `/${page}`} />,
+        element: <LandingPage />,
       },
       {
         path: '/login',
@@ -98,11 +98,11 @@ export const router = createBrowserRouter([
       },
       {
         path: '/projects',
-        element: <ProjectsPage onNavigate={(page) => window.location.href = `/${page}`} />,
+        element: <ProjectsPage />,
       },
       {
         path: '/projects/:projectId',
-        element: <ProjectDetailPage onNavigate={(page) => window.location.href = `/${page}`} />,
+        element: <ProjectDetailPage />,
       },
       {
         path: '/chat',

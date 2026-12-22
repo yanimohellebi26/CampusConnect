@@ -1,5 +1,7 @@
 # Fonctionnalités détaillées
 
+> Spécification du produit visé. Pour ce qui existe réellement, voir le tableau « Où en est le projet » du [README](../../readme.md).
+
 Cette fiche synthétise les capacités principales de Campus Connect. Pour obtenir la spécification complète (flux, champs, règles métier), voir `docs/full-spec.md`.
 
 ## Module 1 — Profils & Identité numérique

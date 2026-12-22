@@ -1,13 +1,17 @@
-import React from 'react';
-import { Calendar as CalendarIcon, MapPin, Users, Clock, Tag, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Calendar as CalendarIcon, MapPin, Users, Clock, Plus } from 'lucide-react';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Calendar } from '../components/ui/calendar';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PrototypeButton } from '../components/PrototypeButton';
+
+const ALL = 'Tous';
 
 export function EventsPage() {
-  const [date, setDate] = React.useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [selectedCategory, setSelectedCategory] = useState(ALL);
 
   const upcomingEvents = [
     {
@@ -92,14 +96,11 @@ export function EventsPage() {
     }
   ];
 
-  const categories = [
-    { name: 'Tous', count: upcomingEvents.length, color: 'bg-muted' },
-    { name: 'Hackathon', count: 1, color: 'bg-destructive/10 text-destructive' },
-    { name: 'Workshop', count: 1, color: 'bg-primary/10 text-primary' },
-    { name: 'Conférence', count: 1, color: 'bg-secondary/10 text-secondary' },
-    { name: 'Meetup', count: 1, color: 'bg-accent/10 text-accent' },
-    { name: 'Game Jam', count: 1, color: 'bg-warning/10 text-warning' }
-  ];
+  const categories = [ALL, ...new Set(upcomingEvents.map((event) => event.category))].map((name) => ({
+    name,
+    count: upcomingEvents.filter((event) => [ALL, event.category].includes(name)).length,
+  }));
+  const visibleEvents = upcomingEvents.filter((event) => [ALL, event.category].includes(selectedCategory));
 
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
@@ -120,18 +121,20 @@ export function EventsPage() {
           <h1 className="text-3xl font-bold">Événements</h1>
           <p className="text-muted-foreground">Participez aux événements de la communauté étudiante</p>
         </div>
-        <Button className="gap-2">
+        <PrototypeButton className="gap-2">
           <Plus className="w-4 h-4" />
           Créer un événement
-        </Button>
+        </PrototypeButton>
       </div>
 
       {/* Categories Filter */}
       <div className="flex gap-2 overflow-x-auto pb-2">
-        {categories.map((cat, index) => (
+        {categories.map((cat) => (
           <Button
-            key={index}
-            variant={cat.name === 'Tous' ? 'default' : 'outline'}
+            key={cat.name}
+            variant={cat.name === selectedCategory ? 'default' : 'outline'}
+            aria-pressed={cat.name === selectedCategory}
+            onClick={() => setSelectedCategory(cat.name)}
             size="sm"
             className="flex-shrink-0"
           >
@@ -144,8 +147,8 @@ export function EventsPage() {
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Events List */}
         <div className="lg:col-span-2 space-y-4">
-          {upcomingEvents.map((event, index) => (
-            <Card key={index} className="overflow-hidden hover:shadow-lg transition-all group cursor-pointer">
+          {visibleEvents.map((event) => (
+            <Card key={event.title} className="overflow-hidden hover:shadow-lg transition-all group">
               <div className="flex flex-col md:flex-row">
                 {/* Event Image */}
                 <div className="md:w-48 h-48 md:h-auto flex-shrink-0 overflow-hidden">
@@ -217,9 +220,7 @@ export function EventsPage() {
                         Par {event.organizer.name}
                       </span>
                     </div>
-                    <Button size="sm">
-                      S'inscrire
-                    </Button>
+                    <PrototypeButton size="sm">S'inscrire</PrototypeButton>
                   </div>
                 </div>
               </div>
@@ -264,7 +265,7 @@ export function EventsPage() {
             <h3 className="font-semibold mb-4">Tags populaires</h3>
             <div className="flex flex-wrap gap-2">
               {['React', 'Python', 'IA', 'DevOps', 'Cybersécurité', 'ML', 'Web', 'Mobile'].map((tag, index) => (
-                <Badge key={index} variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
+                <Badge key={index} variant="outline">
                   {tag}
                 </Badge>
               ))}

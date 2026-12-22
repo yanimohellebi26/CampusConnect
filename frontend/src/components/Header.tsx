@@ -1,27 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Bell, Moon, Sun } from 'lucide-react';
+import { Search, Moon, Sun } from 'lucide-react';
 import { Input } from './ui/input';
-import { Badge } from './ui/badge';
 import { useAuth } from '../hooks/useAuth';
 
-interface HeaderProps {
-  darkMode?: boolean;
-  onToggleDarkMode?: () => void;
-}
-
-export function Header({ darkMode, onToggleDarkMode }: HeaderProps) {
+export function Header() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
-  const [isDark, setIsDark] = useState(darkMode || false);
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
 
   const handleToggleDarkMode = () => {
     setIsDark(!isDark);
     document.documentElement.classList.toggle('dark');
-    if (onToggleDarkMode) {
-      onToggleDarkMode();
-    }
   };
 
   return (
@@ -29,16 +20,25 @@ export function Header({ darkMode, onToggleDarkMode }: HeaderProps) {
       <div className="h-full px-6 flex items-center justify-between gap-4">
         {/* Search Bar */}
         <div className="flex-1 max-w-xl">
-          <div className="relative">
+          <form
+            role="search"
+            className="relative"
+            onSubmit={(e) => {
+              e.preventDefault();
+              navigate(`/projects?q=${encodeURIComponent(searchQuery.trim())}`);
+              setSearchQuery('');
+            }}
+          >
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Rechercher des projets, étudiants, ressources..."
+              aria-label="Rechercher dans les projets"
+              placeholder="Rechercher un projet, puis Entrée"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 bg-input-background border-0"
             />
-          </div>
+          </form>
         </div>
 
         {/* Actions */}
@@ -46,6 +46,7 @@ export function Header({ darkMode, onToggleDarkMode }: HeaderProps) {
           {/* Dark Mode Toggle */}
           <button
             onClick={handleToggleDarkMode}
+            aria-label={isDark ? 'Passer au thème clair' : 'Passer au thème sombre'}
             className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"
           >
             {isDark ? (
@@ -53,14 +54,6 @@ export function Header({ darkMode, onToggleDarkMode }: HeaderProps) {
             ) : (
               <Moon className="w-5 h-5" />
             )}
-          </button>
-
-          {/* Notifications */}
-          <button className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-muted transition-colors relative">
-            <Bell className="w-5 h-5" />
-            <Badge className="absolute -top-1 -right-1 w-5 h-5 rounded-full p-0 flex items-center justify-center bg-destructive text-[10px]">
-              3
-            </Badge>
           </button>
 
           {/* Profile Avatar */}

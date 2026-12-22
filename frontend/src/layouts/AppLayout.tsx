@@ -21,9 +21,7 @@ export function AppLayout() {
       {/* Main content area (pt-16 : hauteur du Header, qui est en position fixe) */}
       <div className="ml-64 pt-16 min-h-screen flex flex-col">
         {/* Header */}
-        <Header 
-          onToggleDarkMode={() => document.documentElement.classList.toggle('dark')} 
-        />
+        <Header />
 
         <VisitorBanner />
 

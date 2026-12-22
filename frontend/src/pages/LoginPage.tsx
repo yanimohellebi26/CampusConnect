@@ -261,20 +261,20 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
         <div className="relative z-10 max-w-lg space-y-6">
           <div className="space-y-4">
             <h2 className="text-4xl font-bold">
-              Rejoignez 2,500+ étudiants en informatique
+              Un espace commun pour les étudiants en informatique
             </h2>
             <p className="text-lg text-muted-foreground">
-              Partagez vos projets, collaborez avec d'autres étudiants et accédez à des milliers de ressources académiques.
+              Prototype, données de démonstration : le mode visiteur ouvre toute l'interface sans compte.
             </p>
           </div>
           
           {/* Features List */}
           <div className="space-y-3">
             {[
-              'Créez et partagez vos projets',
-              'Trouvez des collaborateurs',
-              'Accédez à des ressources de qualité',
-              'Découvrez des opportunités de stage'
+              'Parcourir et filtrer des projets',
+              'Composer un portfolio et choisir son thème',
+              'Chercher des ressources de cours',
+              'Consulter des offres et des retours de stages'
             ].map((feature, index) => (
               <div key={index} className="flex items-center gap-3">
                 <div className="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center flex-shrink-0">

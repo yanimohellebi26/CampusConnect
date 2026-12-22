@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { Github, Linkedin, Mail, MapPin, Calendar, Award, Star, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MapPin, Calendar, Award, Star, ExternalLink } from 'lucide-react';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PrototypeButton } from '../components/PrototypeButton';
 
 export function ProfilePage() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -107,28 +109,10 @@ export function ProfilePage() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    <Mail className="w-4 h-4 mr-2" />
-                    Contact
-                  </Button>
-                  <Button size="sm">
-                    Modifier le profil
-                  </Button>
+                  <PrototypeButton size="sm">Modifier le profil</PrototypeButton>
                 </div>
               </div>
 
-              {/* Social Links */}
-              <div className="flex gap-2 mt-4">
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0">
-                  <Github className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0">
-                  <Linkedin className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0">
-                  <Mail className="w-4 h-4" />
-                </Button>
-              </div>
 
               {/* Bio */}
               <p className="mt-4 text-muted-foreground max-w-2xl">
@@ -172,7 +156,7 @@ export function ProfilePage() {
                 <h3 className="font-semibold mb-4">Projets récents</h3>
                 <div className="grid md:grid-cols-2 gap-4">
                   {projects.slice(0, 2).map((project, index) => (
-                    <div key={index} className="group cursor-pointer">
+                    <div key={index} className="group">
                       <div className="aspect-video rounded-lg overflow-hidden mb-3">
                         <ImageWithFallback 
                           src={project.image} 
@@ -256,7 +240,7 @@ export function ProfilePage() {
             <TabsContent value="projects" className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 {projects.map((project, index) => (
-                  <Card key={index} className="overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow">
+                  <Card key={index} className="overflow-hidden group hover:shadow-lg transition-shadow">
                     <div className="aspect-video overflow-hidden">
                       <ImageWithFallback 
                         src={project.image} 
@@ -265,12 +249,7 @@ export function ProfilePage() {
                       />
                     </div>
                     <div className="p-4 space-y-3">
-                      <div className="flex items-start justify-between">
-                        <h3 className="font-semibold">{project.title}</h3>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                          <ExternalLink className="w-4 h-4" />
-                        </Button>
-                      </div>
+                      <h3 className="font-semibold">{project.title}</h3>
                       <p className="text-sm text-muted-foreground">{project.description}</p>
                       <div className="flex items-center justify-between">
                         <div className="flex flex-wrap gap-1">
@@ -346,17 +325,11 @@ export function ProfilePage() {
           <Card className="p-6">
             <h3 className="font-semibold mb-4">Liens rapides</h3>
             <div className="space-y-2">
-              <Button variant="outline" className="w-full justify-start gap-2">
-                <Github className="w-4 h-4" />
-                GitHub Profile
-              </Button>
-              <Button variant="outline" className="w-full justify-start gap-2">
-                <Linkedin className="w-4 h-4" />
-                LinkedIn
-              </Button>
-              <Button variant="outline" className="w-full justify-start gap-2">
-                <ExternalLink className="w-4 h-4" />
-                Portfolio
+              <Button asChild variant="outline" className="w-full justify-start gap-2">
+                <Link to="/portfolio/sophie-martin">
+                  <ExternalLink className="w-4 h-4" />
+                  Portfolio
+                </Link>
               </Button>
             </div>
           </Card>

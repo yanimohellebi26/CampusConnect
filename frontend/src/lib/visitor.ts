@@ -12,7 +12,7 @@ export const VISITOR_USER: User = {
   role: 'student',
   firstName: 'Sophie',
   lastName: 'Martin',
-  avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop',
+  avatar: 'https://images.unsplash.com/photo-1655977237812-ee6beb137203?w=100&h=100&fit=crop',
   createdAt: '2025-09-01T09:00:00.000Z',
 };
 

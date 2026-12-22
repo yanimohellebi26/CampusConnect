@@ -1,7 +1,6 @@
-import React from 'react';
-import { Building2, Star, TrendingUp, MapPin, Euro, Users } from 'lucide-react';
+import { Building2, Star, MapPin, Euro } from 'lucide-react';
 import { Card } from '../components/ui/card';
-import { Button } from '../components/ui/button';
+import { PrototypeButton } from '../components/PrototypeButton';
 import { Badge } from '../components/ui/badge';
 import { Progress } from '../components/ui/progress';
 
@@ -137,7 +136,7 @@ export function InternshipsPage() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold">Retours de stages</h1>
-        <p className="text-muted-foreground">Découvrez les expériences des étudiants en entreprise</p>
+        <p className="text-muted-foreground">Exemples fictifs : les notes et avis affichés n'évaluent pas les entreprises citées</p>
       </div>
 
       {/* Stats Banner */}
@@ -164,11 +163,10 @@ export function InternshipsPage() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-semibold">Entreprises populaires</h2>
-          <Button variant="ghost" size="sm">Voir tout</Button>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {companies.map((company, index) => (
-            <Card key={index} className="p-6 hover:shadow-lg transition-all cursor-pointer group">
+            <Card key={index} className="p-6 hover:shadow-lg transition-all group">
               {/* Company Header */}
               <div className="flex items-start gap-4 mb-4">
                 <div className="text-4xl">{company.logo}</div>
@@ -233,7 +231,6 @@ export function InternshipsPage() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-semibold">Retours récents</h2>
-          <Button variant="ghost" size="sm">Voir tout</Button>
         </div>
         <div className="space-y-4">
           {recentReviews.map((review, index) => (
@@ -258,14 +255,7 @@ export function InternshipsPage() {
                     </div>
                   </div>
                   <p className="text-muted-foreground mb-3">{review.review}</p>
-                  <div className="flex items-center gap-4 text-sm">
-                    <button className="text-muted-foreground hover:text-primary transition-colors">
-                      👍 Utile ({review.helpful})
-                    </button>
-                    <button className="text-muted-foreground hover:text-primary transition-colors">
-                      Répondre
-                    </button>
-                  </div>
+                  <p className="text-sm text-muted-foreground">👍 Utile ({review.helpful})</p>
                 </div>
               </div>
             </Card>
@@ -280,10 +270,10 @@ export function InternshipsPage() {
           <p className="text-muted-foreground">
             Vous avez effectué un stage ? Aidez les futurs stagiaires en partageant votre retour d'expérience !
           </p>
-          <Button size="lg" className="gap-2">
+          <PrototypeButton size="lg" className="gap-2">
             <Building2 className="w-4 h-4" />
             Ajouter un retour de stage
-          </Button>
+          </PrototypeButton>
         </div>
       </Card>
     </div>

@@ -14,13 +14,13 @@ Campus Connect veut réunir dans un seul espace ce que les étudiants trouvent a
 |---|---|---|
 | ![Page d'accueil avec le bouton « Explorer en visiteur »](docs/images/landing.webp) | ![Liste des projets avec filtres par technologie, catégorie et statut](docs/images/projects.webp) | ![Générateur de portfolio : choix du thème et saisie des projets](docs/images/portfolio-generator.webp) |
 
-*Captures de la démo en ligne (15/12/2026), en mode visiteur. Les noms, projets et chiffres affichés sont des données de démonstration.*
+*Captures de l'application (22/12/2026), en mode visiteur. Les noms, projets et chiffres affichés sont des données de démonstration.*
 
 ## Où en est le projet
 
 | Partie | État réel |
 |---|---|
-| Interface (`frontend/`) | 18 pages React navigables : landing, connexion, tableau de bord, profil, projets, discussions, ressources, retours de stages, opportunités, événements, générateur de portfolio et 6 vitrines publiques. Les contenus sont des données de démonstration écrites dans les composants. |
+| Interface (`frontend/`) | 18 pages React navigables : landing, connexion, tableau de bord, profil, projets, discussions, ressources, retours de stages, opportunités, événements, générateur de portfolio, et une vitrine publique faite de 5 thèmes et d'une page de sélection. Les contenus sont des données de démonstration écrites dans le code. Les actions non réalisées (s'inscrire, postuler, créer un événement…) sont désactivées avec la mention « prototype ». |
 | Authentification | Couche API (`src/api/auth.api.ts`) avec bascule vers une implémentation simulée (`auth.mock.ts`) quand `VITE_USE_MOCK_API=true`. Session persistée avec Zustand, routes protégées par React Router. |
 | API (`backend/`) | Application NestJS 11 initialisée (une route `GET /`), testée. Les modules métier (auth, profils, projets, chat, IA) sont conçus dans [`docs/wiki/architecture.md`](docs/wiki/architecture.md) mais pas encore écrits. |
 | Données | Schéma Prisma de 17 modèles (utilisateurs, profils, projets, synchronisation GitHub, ressources, opportunités, candidatures, retours de stage, sessions de chat, générations IA, notifications) et migration initiale, appliquée avec succès sur PostgreSQL 16. |
@@ -69,6 +69,7 @@ CampusConnect/
 │   └── src/
 │       ├── pages/         # 18 pages (dashboard, projets, portfolio…)
 │       ├── components/ui/ # 46 composants Radix UI / shadcn
+│       ├── data/          # données de démonstration partagées
 │       ├── api/           # couche API + implémentation simulée
 │       ├── stores/        # état global (Zustand)
 │       └── router/        # routes publiques et protégées
@@ -84,7 +85,7 @@ CampusConnect/
 
 - **Frontend** : React 18, TypeScript, Vite 6, React Router 7, Zustand, TanStack Query, Axios, Radix UI / shadcn, Tailwind CSS, Recharts.
 - **Backend** : NestJS 11, Prisma 6, PostgreSQL 16 ; dépendances prêtes pour la suite : Socket.IO, BullMQ, Passport (JWT, GitHub), Octokit, LangChain.
-- **Qualité** : Jest, Supertest, ESLint, Prettier, GitHub Actions, gitleaks.
+- **Qualité** : Vitest, Testing Library, Jest, Supertest, ESLint, Prettier, GitHub Actions, gitleaks.
 
 ## Installation
 
@@ -118,8 +119,8 @@ Le fichier compose démarre aussi Redis, Meilisearch, MinIO et pgAdmin avec `doc
 1. Ouvrir http://localhost:5173 : page d'accueil publique.
 2. **Explorer en visiteur** (page d'accueil ou de connexion) : ouvre le compte de démonstration d'une étudiante (« Sophie Martin ») sans aucun appel au serveur. Un bandeau le signale ; « Quitter » ramène à l'accueil. C'est le parcours de la démo en ligne, qui n'a pas de backend.
 3. **Connexion** : en mode simulé, n'importe quelle adresse e-mail et un mot de passe d'au moins 4 caractères ouvrent la même session de démonstration. Rien n'est envoyé à un serveur.
-4. Le menu latéral donne accès au tableau de bord, au profil, aux projets (filtres par technologie, catégorie et statut), aux discussions, aux ressources, aux retours de stages, aux opportunités et aux événements. L'assistant (bulle en bas à droite) est disponible sur toutes les pages.
-5. **Générateur de portfolio** (`/portfolio/generator`) : saisie du profil et des projets, choix d'un thème, prévisualisation. Les vitrines publiques sont servies sous `/portfolio/<pseudo>` et `/portfolio/<pseudo>/{minimal,dark,colorful,professional,glass}`.
+4. Le menu latéral donne accès au tableau de bord, au profil, aux projets (recherche, filtres par technologie, catégorie et statut, page de détail), aux discussions (un message envoyé reste dans la page), aux ressources (recherche et filtres), aux retours de stages, aux opportunités et aux événements (filtre par catégorie). L'assistant (bulle en bas à droite) est disponible sur toutes les pages.
+5. **Générateur de portfolio** (`/portfolio/generator`) : saisie du profil et des projets, choix parmi 5 thèmes, prévisualisation des données saisies, export en JSON. Rien n'est enregistré : la saisie est perdue au rechargement. Les vitrines publiques montrent un profil fictif, sous `/portfolio/<pseudo>` (page de sélection) et `/portfolio/<pseudo>/{minimal,dark,colorful,professional,glass}`.
 
 Le mode réel (`VITE_USE_MOCK_API=false`) appelle `http://localhost:3000/api/v1/auth/*` : ces routes font partie des modules backend encore à écrire.
 
@@ -135,18 +136,20 @@ npm run format:check   # Prettier
 
 cd ../frontend
 npm ci
-npm test               # tests du store d'authentification et du mode visiteur (Vitest)
+npm run typecheck      # TypeScript, mode strict
+npm test               # session et mode visiteur, routes des projets, filtres,
+                       # discussions, thèmes du générateur (Vitest, Testing Library)
 ```
 
-La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) rejoue à chaque push : formatage, lint, validation du schéma Prisma, compilation et tests du backend ; tests et build de production du frontend ; recherche de secrets dans tout l'historique avec gitleaks.
+La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) rejoue à chaque push : formatage, lint, validation du schéma Prisma, compilation et tests du backend ; types, tests et build de production du frontend ; recherche de secrets dans tout l'historique avec gitleaks.
 
 ## Résultats
 
-Vérifié le 11/12/2026 sur cette branche :
+Vérifié le 22/12/2026 :
 
-- Backend : 1 test unitaire et 1 test end-to-end passent ; ESLint sans avertissement ; `prisma validate` passe ; la migration initiale s'applique sur PostgreSQL 16 et crée 17 tables.
-- Frontend : `npm run build` passe ; en mode simulé, un parcours piloté dans Chrome headless (accueil → connexion → tableau de bord → projets → générateur de portfolio → événements) aboutit sur chaque page.
-- La couverture de tests reste minimale : elle porte sur le squelette NestJS, pas encore sur des modules métier.
+- Backend : 1 test unitaire et 1 test end-to-end passent ; ESLint sans avertissement ; `prisma validate` passe. La migration initiale a été appliquée sur PostgreSQL 16 (17 tables) en décembre 2026.
+- Frontend : 30 tests Vitest passent, `tsc --noEmit` et le build passent. Un parcours visiteur piloté dans Chrome headless (accueil, projets, discussions, ressources, aperçu des 5 thèmes) aboutit sans erreur dans la console.
+- Les tests du backend portent sur le squelette NestJS, pas encore sur des modules métier.
 
 ## Feuille de route
 
