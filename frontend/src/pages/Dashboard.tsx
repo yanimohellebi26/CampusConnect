@@ -1,5 +1,5 @@
-import React from 'react';
-import { TrendingUp, Calendar, Users, FolderKanban, MessageSquare, Heart, Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Calendar, Users, FolderKanban, MessageSquare, Heart, Eye } from 'lucide-react';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -124,9 +124,11 @@ export function Dashboard() {
           <h1 className="text-3xl font-bold">Bonjour Sophie 👋</h1>
           <p className="text-muted-foreground">Voici ce qui se passe sur Campus Connect aujourd'hui</p>
         </div>
-        <Button className="gap-2">
-          <TrendingUp className="w-4 h-4" />
-          Nouveau projet
+        <Button asChild className="gap-2">
+          <Link to="/projects">
+            <FolderKanban className="w-4 h-4" />
+            Voir les projets
+          </Link>
         </Button>
       </div>
 
@@ -156,7 +158,6 @@ export function Dashboard() {
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Fil d'actualités</h2>
-            <Button variant="ghost" size="sm">Voir tout</Button>
           </div>
 
           {feedItems.map((item, index) => (
@@ -248,8 +249,8 @@ export function Dashboard() {
                 </div>
               ))}
             </div>
-            <Button variant="outline" size="sm" className="w-full mt-4">
-              Voir tous les événements
+            <Button asChild variant="outline" size="sm" className="w-full mt-4">
+              <Link to="/events">Voir tous les événements</Link>
             </Button>
           </Card>
 

@@ -1,14 +1,19 @@
-import React, { useState } from 'react';
-import { FileText, Download, Heart, MessageSquare, Star, Filter, Search } from 'lucide-react';
+import { useState } from 'react';
+import { FileText, Download, Heart, MessageSquare, Star, Search } from 'lucide-react';
 import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
-import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { PrototypeButton } from '../components/PrototypeButton';
+import { matchesSearch } from '../lib/search';
+
+const ALL = 'Tous';
 
 export function ResourcesPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('all');
+  const [selectedSubject, setSelectedSubject] = useState(ALL);
+  const [selectedType, setSelectedType] = useState(ALL);
+  const [selectedYear, setSelectedYear] = useState(ALL);
 
   const resources = [
     {
@@ -109,9 +114,23 @@ export function ResourcesPage() {
     }
   ];
 
-  const subjects = ['Tous', 'Algorithmique', 'Bases de données', 'Programmation', 'Architecture', 'Systèmes', 'Réseaux'];
-  const types = ['Tous', 'Correction', 'Notes', 'TD', 'Examen', 'Résumé', 'Fiche'];
-  const years = ['Tous', 'L1', 'L2', 'L3', 'M1', 'M2'];
+  const subjects = [ALL, 'Algorithmique', 'Bases de données', 'Programmation', 'Architecture', 'Systèmes', 'Réseaux'];
+  const types = [ALL, 'Correction', 'Notes', 'TD', 'Examen', 'Résumé', 'Fiche'];
+  const years = [ALL, 'L1', 'L2', 'L3', 'M1', 'M2'];
+
+  const visibleResources = resources.filter(
+    (resource) =>
+      matchesSearch(searchQuery, [
+        resource.title,
+        resource.subject,
+        resource.type,
+        resource.professor,
+        resource.author.name,
+      ]) &&
+      [ALL, resource.subject].includes(selectedSubject) &&
+      [ALL, resource.type].includes(selectedType) &&
+      [ALL, resource.year].includes(selectedYear),
+  );
 
   const getTypeColor = (type: string) => {
     const colors: Record<string, string> = {
@@ -141,6 +160,7 @@ export function ResourcesPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="text"
+                aria-label="Rechercher une ressource"
                 placeholder="Rechercher une ressource..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -149,38 +169,38 @@ export function ResourcesPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Select defaultValue="all">
-              <SelectTrigger className="w-[180px]">
+            <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+              <SelectTrigger aria-label="Matière" className="w-[180px]">
                 <SelectValue placeholder="Matière" />
               </SelectTrigger>
               <SelectContent>
                 {subjects.map((subject) => (
-                  <SelectItem key={subject} value={subject.toLowerCase()}>
-                    {subject}
+                  <SelectItem key={subject} value={subject}>
+                    {subject === ALL ? 'Toutes les matières' : subject}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Select defaultValue="all">
-              <SelectTrigger className="w-[150px]">
+            <Select value={selectedType} onValueChange={setSelectedType}>
+              <SelectTrigger aria-label="Type" className="w-[150px]">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
                 {types.map((type) => (
-                  <SelectItem key={type} value={type.toLowerCase()}>
-                    {type}
+                  <SelectItem key={type} value={type}>
+                    {type === ALL ? 'Tous les types' : type}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Select defaultValue="all">
-              <SelectTrigger className="w-[120px]">
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger aria-label="Année" className="w-[120px]">
                 <SelectValue placeholder="Année" />
               </SelectTrigger>
               <SelectContent>
                 {years.map((year) => (
-                  <SelectItem key={year} value={year.toLowerCase()}>
-                    {year}
+                  <SelectItem key={year} value={year}>
+                    {year === ALL ? 'Toutes' : year}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -190,14 +210,18 @@ export function ResourcesPage() {
       </Card>
 
       {/* Results */}
-      <div className="text-sm text-muted-foreground mb-4">
-        {resources.length} ressources disponibles
+      <div role="status" className="text-sm text-muted-foreground mb-4">
+        {visibleResources.length === 0
+          ? 'Aucune ressource ne correspond à ces critères'
+          : visibleResources.length === 1
+            ? '1 ressource disponible'
+            : `${visibleResources.length} ressources disponibles`}
       </div>
 
       {/* Resources Grid */}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {resources.map((resource, index) => (
-          <Card key={index} className="p-6 hover:shadow-lg transition-all group cursor-pointer">
+        {visibleResources.map((resource) => (
+          <Card key={resource.title} className="p-6 hover:shadow-lg transition-all group">
             {/* Icon & Type */}
             <div className="flex items-start justify-between mb-4">
               <div className={`w-12 h-12 rounded-lg ${getTypeColor(resource.type)} flex items-center justify-center`}>
@@ -221,7 +245,7 @@ export function ResourcesPage() {
                   {resource.year}
                 </Badge>
               </div>
-              <div>Pr. {resource.professor}</div>
+              <div>{resource.professor}</div>
               <div className="flex items-center gap-1">
                 <Star className="w-3.5 h-3.5 fill-warning text-warning" />
                 <span className="font-medium">{resource.rating}</span>
@@ -251,9 +275,6 @@ export function ResourcesPage() {
                   <span>{resource.comments}</span>
                 </div>
               </div>
-              <Button size="sm" variant="ghost" className="h-8 px-2">
-                <Download className="w-4 h-4" />
-              </Button>
             </div>
           </Card>
         ))}
@@ -265,12 +286,12 @@ export function ResourcesPage() {
           <h3 className="text-xl font-semibold">Partagez vos ressources</h3>
           <p className="text-muted-foreground">
             Vous avez des corrections, notes de cours ou supports qui pourraient aider la communauté ? 
-            Partagez-les et gagnez des points de réputation !
+            Le dépôt de fichiers n'est pas encore disponible dans ce prototype.
           </p>
-          <Button size="lg" className="gap-2">
+          <PrototypeButton size="lg" className="gap-2">
             <FileText className="w-4 h-4" />
             Ajouter une ressource
-          </Button>
+          </PrototypeButton>
         </div>
       </Card>
     </div>
