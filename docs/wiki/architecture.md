@@ -2,6 +2,8 @@
 
 Cette fiche décrit l'architecture cible de Campus Connect et les principes structurants qui guident sa mise en oeuvre. Elle doit être ajustée au fur et à mesure des choix techniques confirmés.
 
+> **Ce document décrit une cible, pas l'existant.** Le dépôt contient aujourd'hui un prototype d'interface qui tourne sur des données de démonstration, un squelette NestJS (une route `GET /`) et un schéma Prisma. L'état réel est résumé dans « État d'avancement du projet ».
+
 ## Vue d'ensemble
 
 - Expérience utilisateur web basée sur une application front-end (TypeScript/React + Vite).
@@ -39,21 +41,21 @@ Frontend (Vite/React, CDN)
 - WebSocket gateway dédiée pour les salons (sticky sessions + adaptateur Redis pour scaling horizontal).
 - Services batch (workers) pour tâches longues : génération PDF, OCR, analytics.
 
-## Pile technique confirmée ✅
+## Pile technique retenue
 
-| Couche | Technologies | Raison principale | Status |
+| Couche | Technologies | Raison principale | État |
 | --- | --- | --- | --- |
-| Front-end | React 18, Vite 6, Tailwind/Shadcn UI | DX rapide, composants réutilisables, theming portfolio | ✅ Implémenté |
-| Back-end | **NestJS 10 (TypeScript)** | Cohérence de langage, modularité, support websockets | ✅ Setup complet |
-| Base de données | **PostgreSQL 16 + Prisma** | Modélisation relationnelle riche, migrations fiables | ✅ Schéma complet |
-| Caches & files | **Redis 7 + BullMQ** | Sessions, notifications temps réel, files d'événements, queue workers | ✅ Docker ready |
-| Recherche | **Meilisearch** | Filtrage projets/ressources, typo-tolerant, français | ✅ Docker ready |
-| Vector store | **Pinecone** (prod) / pgvector (dev) | RAG pour assistant et recommandations | 🔄 À configurer |
-| IA & LLM | **OpenAI GPT-4 Turbo + LangChain** | Génération contenu, chatbot, descriptions projets | 🔄 À configurer |
-| GitHub Integration | **Octokit + OAuth** | Import/Publish repositories automatique | 🔄 À implémenter |
-| Messaging temps réel | **Socket.IO** | Salons de communication, notifications in-app | 🔄 À implémenter |
-| Stockage fichiers | **MinIO (dev) / S3 (prod)** | CV, médias projets, ressources PDF | ✅ Docker ready |
-| Observabilité | Prometheus, Grafana, Loki | Metrics, logs centralisés, alerting | 📋 Planifié |
+| Front-end | React 18, Vite 6, Tailwind/Shadcn UI | DX rapide, composants réutilisables, theming portfolio | Prototype, données de démonstration |
+| Back-end | **NestJS 11 (TypeScript)** | Cohérence de langage, modularité, support websockets | Squelette, une route `GET /` |
+| Base de données | **PostgreSQL 16 + Prisma** | Modélisation relationnelle riche, migrations fiables | Schéma (17 modèles) et migration initiale, pas encore utilisés par l'API |
+| Caches & files | **Redis 7 + BullMQ** | Sessions, notifications temps réel, files d'événements, queue workers | Service Docker de développement, pas encore utilisé |
+| Recherche | **Meilisearch** | Filtrage projets/ressources, typo-tolerant, français | Service Docker de développement, pas encore utilisé |
+| Vector store | **Pinecone** (prod) / pgvector (dev) | RAG pour assistant et recommandations | À faire |
+| IA & LLM | **OpenAI GPT-4 Turbo + LangChain** | Génération contenu, chatbot, descriptions projets | À faire |
+| GitHub Integration | **Octokit + OAuth** | Import/Publish repositories automatique | À faire |
+| Messaging temps réel | **Socket.IO** | Salons de communication, notifications in-app | À faire |
+| Stockage fichiers | **MinIO (dev) / S3 (prod)** | CV, médias projets, ressources PDF | Service Docker de développement, pas encore utilisé |
+| Observabilité | Prometheus, Grafana, Loki | Metrics, logs centralisés, alerting | À faire |
 
 ## Services applicatifs
 
@@ -176,15 +178,15 @@ Frontend (Vite/React, CDN)
 
 ## État d'avancement du projet
 
-### ✅ Complété (Phase 1)
+### Fait
 
-1. **Frontend React adapté** - Migration Figma → React Router + Zustand + React Query
-2. **Backend NestJS initialisé** - Structure modulaire complète + Prisma schema
-3. **Docker Compose Dev** - PostgreSQL, Redis, Meilisearch, MinIO configurés
-4. **Schéma de données complet** - 15+ tables avec relations (Users, Projects, AI, GitHub, etc.)
-5. **Architecture définie** - 9 modules fonctionnels + module IA avec 4 sous-modules
+1. **Interface React** : 18 pages navigables sur des données de démonstration, mode visiteur, session simulée.
+2. **Squelette NestJS** : module racine et route `GET /`, testés. Aucun module métier.
+3. **Docker Compose de développement** : PostgreSQL, Redis, Meilisearch, MinIO, pgAdmin.
+4. **Schéma Prisma** : 17 modèles et migration initiale.
+5. **CI GitHub Actions** : lint, types, tests, builds et recherche de secrets.
 
-### 🔄 En cours (Phase 2)
+### À faire ensuite
 
 1. **Module Auth** - JWT + GitHub OAuth + SSO universitaire
 2. **Module Profiles** - CRUD profils + upload documents + statistiques
@@ -192,7 +194,7 @@ Frontend (Vite/React, CDN)
 4. **Module AI/Chatbot** - RAG + LangChain + contexte utilisateur
 5. **Module AI/Portfolio** - Sélection intelligente projets + optimisation SEO/ATS
 
-### 📋 Planifié (Phase 3+)
+### Plus tard
 
 6. Prototyper pipeline WebSocket (test charge 5k connexions simultanées, latence p95)
 7. Implémenter stack observabilité (OTel collector, Prometheus, Grafana, Loki)
@@ -200,7 +202,7 @@ Frontend (Vite/React, CDN)
 9. Évaluer vector store (pgvector vs Pinecone) via POC RAG et mesurer coût/performance
 10. Documenter stratégie de backup/restauration et exécuter premier test PRA
 11. Terraform/Pulumi pour infrastructure as code
-12. CI/CD GitHub Actions complet
+12. Déploiement continu du backend
 
 ## Risques techniques & mitigations
 
@@ -218,6 +220,11 @@ Frontend (Vite/React, CDN)
 - Standards code : TypeScript strict, ESLint/Prettier, Conventional Commits, revues pair programming.
 - Checklists release (tests, migrations, communication, rollback plan).
 
+## Arborescence cible du backend
+
+Seuls `src/main.ts`, `src/app.*`, `prisma/`, `test/` et `docker-compose.yml` existent aujourd'hui.
+
+```
 campusconnect-backend/
 ├── src/
 │   ├── main.ts                          # Point d'entrée
@@ -407,5 +414,7 @@ campusconnect-backend/
 ├── package.json
 ├── tsconfig.json
 └── README.md
+```
+
 ---
-Dernière mise à jour : 21/10/2025
+Dernière mise à jour : 22/12/2026
