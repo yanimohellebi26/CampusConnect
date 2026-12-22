@@ -98,11 +98,11 @@ export const router = createBrowserRouter([
       },
       {
         path: '/projects',
-        element: <ProjectsPage onNavigate={(page) => window.location.href = `/${page}`} />,
+        element: <ProjectsPage />,
       },
       {
         path: '/projects/:projectId',
-        element: <ProjectDetailPage onNavigate={(page) => window.location.href = `/${page}`} />,
+        element: <ProjectDetailPage />,
       },
       {
         path: '/chat',
