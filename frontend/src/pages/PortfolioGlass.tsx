@@ -1,38 +1,17 @@
-import React from 'react';
-import { Github, Linkedin, Mail, ArrowRight, Code, Database, Brain } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PortfolioAvatar } from '../components/portfolio/PortfolioAvatar';
+import { PortfolioTimeline } from '../components/portfolio/PortfolioTimeline';
+import { DEMO_PORTFOLIO } from '../data/demoPortfolio';
+import { contactLinks, initials, mailUrl, webUrl } from '../lib/portfolio';
+import type { PortfolioThemeProps } from '../types/portfolio';
 
-export function PortfolioGlass() {
-  const projects = [
-    {
-      title: 'Chatbot IA avec GPT-4',
-      category: 'Intelligence Artificielle',
-      description: 'Assistant conversationnel utilisant GPT-4 pour des réponses contextuelles',
-      image: 'https://images.unsplash.com/photo-1655891709782-15c1303a2a25?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600',
-      tech: ['Python', 'GPT-4', 'Flask']
-    },
-    {
-      title: 'E-commerce Platform',
-      category: 'Web Development',
-      description: 'Plateforme complète avec paiement, gestion produits et analytics',
-      image: 'https://images.unsplash.com/photo-1758873271902-a63ecd5b5235?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600',
-      tech: ['React', 'Node.js', 'Stripe']
-    },
-    {
-      title: 'Mobile Fitness Tracker',
-      category: 'Mobile Development',
-      description: 'Application de suivi sportif avec GPS et statistiques avancées',
-      image: 'https://images.unsplash.com/photo-1609921212029-bb5a28e60960?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600',
-      tech: ['React Native', 'Firebase']
-    }
-  ];
-
-  const skills = [
-    { name: 'Frontend Development', icon: Code, level: 92 },
-    { name: 'Backend & APIs', icon: Database, level: 88 },
-    { name: 'AI & Machine Learning', icon: Brain, level: 85 }
-  ];
+export function PortfolioGlass({ data = DEMO_PORTFOLIO }: PortfolioThemeProps) {
+  const { personalInfo, projects, skills } = data;
+  const mail = mailUrl(data);
+  const links = contactLinks(data);
+  const hasTimeline = data.experiences.length + data.education.length > 0;
 
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -49,11 +28,11 @@ export function PortfolioGlass() {
         {/* Navigation */}
         <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/10 border-b border-white/20">
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-            <div className="font-bold text-white text-xl">SM</div>
+            <div className="font-bold text-white text-xl">{initials(personalInfo.name)}</div>
             <div className="flex items-center gap-8">
-              <a href="#about" className="text-white/80 hover:text-white transition-colors">About</a>
-              <a href="#projects" className="text-white/80 hover:text-white transition-colors">Projects</a>
-              <a href="#skills" className="text-white/80 hover:text-white transition-colors">Skills</a>
+              <a href="#about" className="text-white/80 hover:text-white transition-colors">À propos</a>
+              <a href="#projects" className="text-white/80 hover:text-white transition-colors">Projets</a>
+              <a href="#skills" className="text-white/80 hover:text-white transition-colors">Compétences</a>
               <a href="#contact" className="text-white/80 hover:text-white transition-colors">Contact</a>
             </div>
           </div>
@@ -64,38 +43,33 @@ export function PortfolioGlass() {
           <div className="max-w-5xl mx-auto w-full">
             <div className="backdrop-blur-xl bg-white/10 rounded-3xl p-12 border border-white/20 shadow-2xl">
               <div className="flex flex-col md:flex-row items-center gap-12">
-                <div className="w-48 h-48 rounded-2xl overflow-hidden border-4 border-white/30 shadow-xl flex-shrink-0">
-                  <ImageWithFallback 
-                    src="https://images.unsplash.com/photo-1655977237812-ee6beb137203?w=200&h=200&fit=crop"
-                    alt="Sophie Martin"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="w-48 h-48 rounded-2xl overflow-hidden border-4 border-white/30 shadow-xl flex-shrink-0 text-white">
+                  <PortfolioAvatar data={data} />
                 </div>
                 <div className="flex-1 text-white">
-                  <div className="inline-block px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm mb-4">
-                    <span className="text-sm">Available for opportunities</span>
-                  </div>
-                  <h1 className="text-5xl font-bold mb-4">Sophie Martin</h1>
-                  <p className="text-2xl text-white/90 mb-6">Full-Stack Developer & AI Enthusiast</p>
-                  <p className="text-lg text-white/80 mb-8 leading-relaxed">
-                    Créatrice d'expériences web modernes et innovantes. Spécialisée dans React, Node.js 
-                    et les technologies d'intelligence artificielle.
-                  </p>
+                  <h1 className="text-5xl font-bold mb-4">{personalInfo.name}</h1>
+                  <p className="text-2xl text-white/90 mb-6">{personalInfo.title}</p>
+                  <p className="text-lg text-white/80 mb-8 leading-relaxed whitespace-pre-line">{personalInfo.bio}</p>
                   <div className="flex items-center gap-4">
-                    <Button className="bg-white text-purple-600 hover:bg-white/90 gap-2">
-                      Voir mes projets
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
+                    {projects.length > 0 && (
+                      <Button asChild className="bg-white text-purple-600 hover:bg-white/90 gap-2">
+                        <a href="#projects">
+                          Voir mes projets
+                          <ArrowRight className="w-4 h-4" />
+                        </a>
+                      </Button>
+                    )}
                     <div className="flex gap-2">
-                      <button className="w-10 h-10 rounded-full backdrop-blur-sm bg-white/20 hover:bg-white/30 transition-colors flex items-center justify-center">
-                        <Github className="w-5 h-5 text-white" />
-                      </button>
-                      <button className="w-10 h-10 rounded-full backdrop-blur-sm bg-white/20 hover:bg-white/30 transition-colors flex items-center justify-center">
-                        <Linkedin className="w-5 h-5 text-white" />
-                      </button>
-                      <button className="w-10 h-10 rounded-full backdrop-blur-sm bg-white/20 hover:bg-white/30 transition-colors flex items-center justify-center">
-                        <Mail className="w-5 h-5 text-white" />
-                      </button>
+                      {links.map(({ label, href, icon: Icon }) => (
+                        <a
+                          key={label}
+                          href={href}
+                          aria-label={label}
+                          className="w-10 h-10 rounded-full backdrop-blur-sm bg-white/20 hover:bg-white/30 transition-colors flex items-center justify-center"
+                        >
+                          <Icon className="w-5 h-5 text-white" />
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -105,101 +79,102 @@ export function PortfolioGlass() {
         </section>
 
         {/* Projects Section */}
-        <section id="projects" className="py-32 px-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-5xl font-bold text-white mb-4">Featured Projects</h2>
-              <p className="text-xl text-white/80">Mes réalisations récentes</p>
-            </div>
-            
-            <div className="grid md:grid-cols-3 gap-8">
-              {projects.map((project, index) => (
-                <div
-                  key={index}
-                  className="group backdrop-blur-xl bg-white/10 rounded-2xl p-6 border border-white/20 hover:bg-white/20 transition-all shadow-xl hover:scale-105"
-                >
-                  <div className="aspect-video rounded-xl overflow-hidden mb-4 bg-white/5">
-                    <ImageWithFallback 
-                      src={project.image} 
-                      alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform"
-                    />
-                  </div>
-                  <div className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs mb-3">
-                    {project.category}
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
-                  <p className="text-white/80 text-sm mb-4">{project.description}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tech.map((tech, i) => (
-                      <span 
-                        key={i} 
-                        className="px-2 py-1 rounded bg-white/10 backdrop-blur-sm text-white text-xs"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {projects.length > 0 && (
+          <section id="projects" className="py-32 px-6">
+            <div className="max-w-6xl mx-auto">
+              <h2 className="text-5xl font-bold text-white mb-16 text-center">Projets récents</h2>
 
-        {/* Skills Section */}
-        <section id="skills" className="py-32 px-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="backdrop-blur-xl bg-white/10 rounded-3xl p-12 border border-white/20 shadow-2xl">
-              <h2 className="text-4xl font-bold text-white mb-12 text-center">Compétences</h2>
-              <div className="space-y-8">
-                {skills.map((skill, index) => {
-                  const Icon = skill.icon;
+              <div className="grid md:grid-cols-3 gap-8">
+                {projects.map((project) => {
+                  const link = webUrl(project.link);
                   return (
-                    <div key={index}>
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg backdrop-blur-sm bg-white/20 flex items-center justify-center">
-                            <Icon className="w-5 h-5 text-white" />
-                          </div>
-                          <span className="text-white font-medium">{skill.name}</span>
+                    <div
+                      key={project.id}
+                      className="group backdrop-blur-xl bg-white/10 rounded-2xl p-6 border border-white/20 hover:bg-white/20 transition-all shadow-xl hover:scale-105"
+                    >
+                      {project.image && (
+                        <div className="aspect-video rounded-xl overflow-hidden mb-4 bg-white/5">
+                          <ImageWithFallback
+                            src={project.image}
+                            alt={project.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                          />
                         </div>
-                        <span className="text-white/80 font-medium">{skill.level}%</span>
+                      )}
+                      {project.category && (
+                        <div className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs mb-3">
+                          {project.category}
+                        </div>
+                      )}
+                      <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
+                      <p className="text-white/80 text-sm mb-4">{project.description}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {project.technologies.map((tech) => (
+                          <span key={tech} className="px-2 py-1 rounded bg-white/10 backdrop-blur-sm text-white text-xs">
+                            {tech}
+                          </span>
+                        ))}
                       </div>
-                      <div className="h-3 rounded-full backdrop-blur-sm bg-white/20 overflow-hidden">
-                        <div 
-                          className="h-full bg-gradient-to-r from-white/60 to-white/40 rounded-full transition-all"
-                          style={{ width: `${skill.level}%` }}
-                        ></div>
-                      </div>
+                      {link && (
+                        <a href={link} className="inline-block mt-4 text-sm text-white hover:underline">
+                          Voir le projet
+                        </a>
+                      )}
                     </div>
                   );
                 })}
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
+
+        {/* Skills Section */}
+        {skills.length > 0 && (
+          <section id="skills" className="py-32 px-6">
+            <div className="max-w-4xl mx-auto">
+              <div className="backdrop-blur-xl bg-white/10 rounded-3xl p-12 border border-white/20 shadow-2xl">
+                <h2 className="text-4xl font-bold text-white mb-12 text-center">Compétences</h2>
+                <div className="flex flex-wrap justify-center gap-3">
+                  {skills.map((skill) => (
+                    <span key={skill} className="px-6 py-3 rounded-full bg-white/20 backdrop-blur-sm text-white font-medium">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Experience & Education */}
+        {hasTimeline && (
+          <section className="py-24 px-6">
+            <div className="max-w-4xl mx-auto text-white">
+              <PortfolioTimeline
+                data={data}
+                headingClass="text-4xl font-bold mb-8"
+                itemClass="backdrop-blur-xl bg-white/10 rounded-2xl p-6 border border-white/20"
+                accentClass="text-white/90"
+                mutedClass="text-white/80"
+              />
+            </div>
+          </section>
+        )}
 
         {/* Contact Section */}
         <section id="contact" className="py-32 px-6">
           <div className="max-w-4xl mx-auto">
             <div className="backdrop-blur-xl bg-white/10 rounded-3xl p-12 border border-white/20 shadow-2xl text-center">
-              <h2 className="text-5xl font-bold text-white mb-6">Let's Work Together</h2>
-              <p className="text-xl text-white/80 mb-12 max-w-2xl mx-auto">
-                Vous avez un projet en tête ? Je serais ravie d'en discuter avec vous et de voir comment nous pourrions collaborer.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Button size="lg" className="bg-white text-purple-600 hover:bg-white/90 w-full sm:w-auto">
-                  <Mail className="w-5 h-5 mr-2" />
-                  Me contacter
+              <h2 className="text-5xl font-bold text-white mb-6">Travaillons ensemble</h2>
+              <p className="text-xl text-white/80 mb-12 max-w-2xl mx-auto">Vous avez un projet en tête ? Parlons-en.</p>
+              {mail && (
+                <Button asChild size="lg" className="bg-white text-purple-600 hover:bg-white/90">
+                  <a href={mail}>
+                    <Mail className="w-5 h-5 mr-2" />
+                    Me contacter
+                  </a>
                 </Button>
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="border-2 border-white text-white hover:bg-white/10 w-full sm:w-auto backdrop-blur-sm"
-                >
-                  Télécharger CV
-                </Button>
-              </div>
+              )}
             </div>
           </div>
         </section>
@@ -207,11 +182,15 @@ export function PortfolioGlass() {
         {/* Footer */}
         <footer className="py-12 px-6 backdrop-blur-xl bg-white/5 border-t border-white/10">
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-white/60">© 2024 Sophie Martin. All rights reserved.</p>
+            <p className="text-white/80">
+              © {new Date().getFullYear()} {personalInfo.name}
+            </p>
             <div className="flex items-center gap-6">
-              <a href="#" className="text-white/60 hover:text-white transition-colors">GitHub</a>
-              <a href="#" className="text-white/60 hover:text-white transition-colors">LinkedIn</a>
-              <a href="#" className="text-white/60 hover:text-white transition-colors">Email</a>
+              {links.map(({ label, href }) => (
+                <a key={label} href={href} className="text-white/80 hover:text-white transition-colors">
+                  {label}
+                </a>
+              ))}
             </div>
           </div>
         </footer>

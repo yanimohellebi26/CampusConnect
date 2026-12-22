@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Header } from '../components/Header';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
@@ -23,12 +22,11 @@ const defaultData: PortfolioData = {
     name: 'Alex Martin',
     title: 'Développeur Full-Stack & Designer',
     bio: 'Passionné par la création d\'expériences web modernes et performantes. Spécialisé en React, TypeScript et design systems.',
-    email: 'alex.martin@email.com',
-    phone: '+33 6 12 34 56 78',
+    email: 'alex.martin@campusconnect.example',
     location: 'Paris, France',
-    github: 'alexmartin',
-    linkedin: 'alexmartin',
-    website: 'alexmartin.dev',
+    github: '',
+    linkedin: '',
+    website: '',
   },
   skills: ['React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'PostgreSQL', 'Figma'],
   projects: [
@@ -48,13 +46,15 @@ const defaultData: PortfolioData = {
   ],
   experiences: [
     {
-      title: 'Développeur Frontend',
+      id: '1',
+      role: 'Développeur Frontend',
       company: 'TechCorp',
       period: '2023 - Présent',
       description: 'Développement d\'interfaces utilisateur modernes avec React et TypeScript',
     },
     {
-      title: 'Stagiaire Développeur',
+      id: '2',
+      role: 'Stagiaire Développeur',
       company: 'StartupXYZ',
       period: '2022 - 2023',
       description: 'Participation au développement d\'une application mobile avec React Native',
@@ -76,6 +76,31 @@ const themes = [
   { id: 'professional', name: 'Professional', description: 'Professionnel et structuré', component: PortfolioProfessional },
   { id: 'glass', name: 'Glassmorphism', description: 'Effet verre moderne', component: PortfolioGlass },
 ];
+
+/** Garde le texte tel qu'il est tapé : relire la liste découpée effacerait la virgule en cours de saisie. */
+function TechnologiesInput({
+  id,
+  technologies,
+  onChange,
+}: {
+  id: string;
+  technologies: string[];
+  onChange: (technologies: string[]) => void;
+}) {
+  const [text, setText] = useState(technologies.join(', '));
+  return (
+    <Input
+      id={id}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        const items = e.target.value.split(',').map((t) => t.trim()).filter(Boolean);
+        onChange([...new Set(items)]);
+      }}
+      placeholder="React, Node.js, MongoDB"
+    />
+  );
+}
 
 export function PortfolioGenerator() {
   const [portfolioData, setPortfolioData] = useState<PortfolioData>(defaultData);
@@ -123,7 +148,7 @@ export function PortfolioGenerator() {
     }));
   };
 
-  const updateProject = (id: string, field: string, value: any) => {
+  const updateProject = (id: string, field: string, value: string | string[]) => {
     setPortfolioData((prev) => ({
       ...prev,
       projects: prev.projects.map((p) =>
@@ -215,8 +240,6 @@ export function PortfolioGenerator() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <Header />
-      
       <div className="max-w-[1600px] mx-auto px-8 py-8">
         <div className="mb-8">
           <h1 className="text-slate-900 dark:text-white mb-2">Générateur de Portfolio</h1>
@@ -492,8 +515,9 @@ export function PortfolioGenerator() {
                       </div>
                       <div className="space-y-3">
                         <div>
-                          <Label>Titre</Label>
+                          <Label htmlFor={`project-title-${project.id}`}>Titre</Label>
                           <Input
+                            id={`project-title-${project.id}`}
                             value={project.title}
                             onChange={(e) => updateProject(project.id, 'title', e.target.value)}
                             placeholder="Nom du projet"
@@ -509,17 +533,13 @@ export function PortfolioGenerator() {
                           />
                         </div>
                         <div>
-                          <Label>Technologies (séparées par des virgules)</Label>
-                          <Input
-                            value={project.technologies.join(', ')}
-                            onChange={(e) =>
-                              updateProject(
-                                project.id,
-                                'technologies',
-                                e.target.value.split(',').map((t) => t.trim()).filter(Boolean)
-                              )
-                            }
-                            placeholder="React, Node.js, MongoDB"
+                          <Label htmlFor={`project-technologies-${project.id}`}>
+                            Technologies (séparées par des virgules)
+                          </Label>
+                          <TechnologiesInput
+                            id={`project-technologies-${project.id}`}
+                            technologies={project.technologies}
+                            onChange={(technologies) => updateProject(project.id, 'technologies', technologies)}
                           />
                         </div>
                         <div>
@@ -579,8 +599,9 @@ export function PortfolioGenerator() {
                           />
                         </div>
                         <div>
-                          <Label>Poste</Label>
+                          <Label htmlFor={`experience-role-${exp.id}`}>Poste</Label>
                           <Input
+                            id={`experience-role-${exp.id}`}
                             value={exp.role}
                             onChange={(e) => updateExperience(exp.id, 'role', e.target.value)}
                             placeholder="Intitulé du poste"
@@ -626,7 +647,12 @@ export function PortfolioGenerator() {
                 </div>
               </div>
             </div>
-            <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
+            {/* transform : les éléments « fixed » du thème restent dans l'aperçu au lieu de couvrir l'application */}
+            <div
+              data-testid="portfolio-preview"
+              className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden"
+              style={{ transform: 'translateZ(0)' }}
+            >
               <SelectedThemeComponent data={portfolioData} />
             </div>
           </div>
