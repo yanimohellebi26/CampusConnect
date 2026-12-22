@@ -205,14 +205,14 @@ export function Dashboard() {
 
                 {/* Stats & Actions */}
                 <div className="flex items-center gap-4 pt-2 border-t border-border text-sm text-muted-foreground">
-                  <button className="flex items-center gap-1 hover:text-primary transition-colors">
+                  <div className="flex items-center gap-1">
                     <Heart className="w-4 h-4" />
                     <span>{item.stats.likes}</span>
-                  </button>
-                  <button className="flex items-center gap-1 hover:text-primary transition-colors">
+                  </div>
+                  <div className="flex items-center gap-1">
                     <MessageSquare className="w-4 h-4" />
                     <span>{item.stats.comments}</span>
-                  </button>
+                  </div>
                   <div className="flex items-center gap-1">
                     <Eye className="w-4 h-4" />
                     <span>{item.stats.views}</span>

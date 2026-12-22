@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -39,7 +40,10 @@ function FilterGroup({ title, options, selected, onToggle }: FilterGroupProps) {
 }
 
 export function ProjectsPage() {
-  const [searchQuery, setSearchQuery] = useState('');
+  // La recherche vit dans l'adresse : l'en-tête l'ouvre avec /projects?q=…
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = searchParams.get('q') ?? '';
+  const setSearchQuery = (q: string) => setSearchParams(q ? { q } : {}, { replace: true });
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [showAllTechnologies, setShowAllTechnologies] = useState(false);
 

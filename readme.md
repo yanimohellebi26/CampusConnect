@@ -14,7 +14,7 @@ Campus Connect veut réunir dans un seul espace ce que les étudiants trouvent a
 |---|---|---|
 | ![Page d'accueil avec le bouton « Explorer en visiteur »](docs/images/landing.webp) | ![Liste des projets avec filtres par technologie, catégorie et statut](docs/images/projects.webp) | ![Générateur de portfolio : choix du thème et saisie des projets](docs/images/portfolio-generator.webp) |
 
-*Captures de la démo en ligne (15/12/2026), en mode visiteur. Les noms, projets et chiffres affichés sont des données de démonstration.*
+*Captures de l'application (22/12/2026), en mode visiteur. Les noms, projets et chiffres affichés sont des données de démonstration.*
 
 ## Où en est le projet
 
@@ -148,7 +148,7 @@ La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) re
 Vérifié le 22/12/2026 :
 
 - Backend : 1 test unitaire et 1 test end-to-end passent ; ESLint sans avertissement ; `prisma validate` passe. La migration initiale a été appliquée sur PostgreSQL 16 (17 tables) en décembre 2026.
-- Frontend : 27 tests Vitest passent, `tsc --noEmit` et le build passent.
+- Frontend : 30 tests Vitest passent, `tsc --noEmit` et le build passent. Un parcours visiteur piloté dans Chrome headless (accueil, projets, discussions, ressources, aperçu des 5 thèmes) aboutit sans erreur dans la console.
 - Les tests du backend portent sur le squelette NestJS, pas encore sur des modules métier.
 
 ## Feuille de route

@@ -114,7 +114,7 @@ export function OpportunitiesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Opportunités</h1>
-          <p className="text-muted-foreground">Découvrez les stages et alternances qui correspondent à votre profil</p>
+          <p className="text-muted-foreground">Offres fictives : les entreprises citées ne proposent pas ces postes ici</p>
         </div>
         <PrototypeButton className="gap-2">
           <TrendingUp className="w-4 h-4" />

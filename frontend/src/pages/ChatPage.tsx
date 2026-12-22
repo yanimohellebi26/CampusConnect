@@ -184,7 +184,8 @@ export function ChatPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-5rem)] -mx-6 -mb-6">
+    // 8rem : en-tête, bandeau visiteur et marge haute de la page
+    <div className="flex -mx-6 -mb-6" style={{ height: 'calc(100vh - 8rem)' }}>
       {/* Channels Sidebar */}
       <div className="w-64 bg-card border-r border-border flex flex-col">
         {/* Server Header */}
