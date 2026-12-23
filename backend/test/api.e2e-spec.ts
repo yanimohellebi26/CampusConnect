@@ -121,8 +121,9 @@ describe('API Campus Connect, sur un vrai PostgreSQL', () => {
     });
 
     it('refuse un jeton signé avec une autre clé', async () => {
-      const forged =
-        'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiJ9.';
+      const part = (value: object) =>
+        Buffer.from(JSON.stringify(value)).toString('base64url');
+      const forged = `${part({ alg: 'none', typ: 'JWT' })}.${part({ sub: 'admin' })}.`;
       await request(app.getHttpServer())
         .get(`${API}/me`)
         .set('Cookie', `cc_session=${forged}`)
