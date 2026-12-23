@@ -1,0 +1,15 @@
+.env
+.env.*
+**/.env
+**/.env.*
+.git
+.github
+.travail
+docs
+PLAN_PORTFOLIO.md
+**/node_modules
+**/coverage
+backend/dist
+frontend/build
+frontend/build-server
+frontend/eval

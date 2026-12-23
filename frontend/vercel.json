@@ -1,6 +1,15 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build",
+  "installCommand": "npm ci && npm ci --prefix ../backend",
+  "buildCommand": "npm run build --prefix ../backend && npm run build",
   "outputDirectory": "build",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "regions": ["cdg1"],
+  "functions": {
+    "api/*": { "maxDuration": 30 }
+  },
+  "rewrites": [
+    { "source": "/api/v1/(.*)", "destination": "/api/v1" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

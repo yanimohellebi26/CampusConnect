@@ -16,7 +16,7 @@ export function PortfolioMinimal({ data = DEMO_PORTFOLIO }: PortfolioThemeProps)
     <div className="min-h-screen bg-white text-black">
       {/* Fixed Navigation */}
       <nav className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-sm border-b border-black/10 z-50">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-center gap-12">
+        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-center gap-12 theme-nav">
           <a href="#about" className="hover:opacity-60 transition-opacity">À propos</a>
           <a href="#projects" className="hover:opacity-60 transition-opacity">Projets</a>
           <a href="#skills" className="hover:opacity-60 transition-opacity">Compétences</a>

@@ -1,3 +1,7 @@
 # Faux positif : badge CircleCI du modèle de README NestJS (jeton factice « abc123def456 »)
 efcf8e17019aea88d5d1f46930bccfbeb8f8d199:backend/README.md:generic-api-key:9
 backend/README.md:generic-api-key:9
+# Faux positifs des tests de l'API : clé littérale réservée aux tests, et jeton « alg: none » sans signature que l'API doit refuser.
+# Les deux valeurs sont maintenant fabriquées à l'exécution.
+24f4c73067d12a3b0bb8edb8b4c080a67a8fa5db:backend/test/setup-env.ts:generic-api-key:8
+24f4c73067d12a3b0bb8edb8b4c080a67a8fa5db:backend/test/api.e2e-spec.ts:jwt:125

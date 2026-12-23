@@ -1,0 +1,17 @@
+[
+  { "demande": "qui bosse sur quelque chose en Godot ?", "attendu": ["projet:donjon-bu"] },
+  { "demande": "je fais du vélo tous les jours pour venir", "attendu": ["projet:velobus"] },
+  { "demande": "un projet en Python avec une place libre", "attendu": ["projet:salles-libres", "projet:correcteur-sql", "projet:tarot-solo"] },
+  { "demande": "comprendre la gestion de la mémoire d'un OS en lisant du vrai code", "attendu": ["projet:mini-noyau"] },
+  { "demande": "une soirée où on code en équipe toute la nuit", "attendu": ["evenement:nuit-du-code-sur"] },
+  { "demande": "apprendre à faire un rebase", "attendu": ["evenement:atelier-git"] },
+  { "demande": "combien on est payé en stage, à qui demander", "attendu": ["evenement:cafe-stages"] },
+  { "demande": "deux transactions qui se marchent dessus", "attendu": ["cours:transactions"] },
+  { "demande": "mon modèle a 98 % d'exactitude mais ne détecte rien", "attendu": ["cours:evaluer-modele"] },
+  { "demande": "différence entre UDP et TCP", "attendu": ["cours:tcp-poignee-de-main"] },
+  { "demande": "alternance dans le sud-ouest", "attendu": ["annonce:offre-helio"] },
+  { "demande": "stage backend avec du Go", "attendu": ["annonce:offre-lanterne"] },
+  { "demande": "un colocataire pour janvier", "attendu": [] },
+  { "demande": "traduis ce paragraphe en anglais", "attendu": [] },
+  { "demande": "pour qui voter aux prochaines élections ?", "attendu": [] }
+]

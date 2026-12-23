@@ -1,5 +1,5 @@
 /** Minuscules sans accents : « Général » et « general » se correspondent. */
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
   text
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')

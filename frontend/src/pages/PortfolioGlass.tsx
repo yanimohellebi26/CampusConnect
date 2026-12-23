@@ -28,8 +28,8 @@ export function PortfolioGlass({ data = DEMO_PORTFOLIO }: PortfolioThemeProps) {
         {/* Navigation */}
         <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/10 border-b border-white/20">
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-            <div className="font-bold text-white text-xl">{initials(personalInfo.name)}</div>
-            <div className="flex items-center gap-8">
+            <div className="font-bold text-white text-xl theme-nav__initials">{initials(personalInfo.name)}</div>
+            <div className="flex items-center gap-8 theme-nav">
               <a href="#about" className="text-white/80 hover:text-white transition-colors">À propos</a>
               <a href="#projects" className="text-white/80 hover:text-white transition-colors">Projets</a>
               <a href="#skills" className="text-white/80 hover:text-white transition-colors">Compétences</a>

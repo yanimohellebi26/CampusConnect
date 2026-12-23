@@ -1,0 +1,210 @@
+{
+  "date": "2026-12-23",
+  "resultats": [
+    {
+      "systeme": "recherche par mots",
+      "premiere_fiche_juste": "10/12",
+      "f1_moyen": 0.64,
+      "refus_justes": "2/3"
+    },
+    {
+      "systeme": "assistant",
+      "premiere_fiche_juste": "12/12",
+      "f1_moyen": 0.94,
+      "refus_justes": "3/3"
+    }
+  ],
+  "details": [
+    {
+      "demande": "qui bosse sur quelque chose en Godot ?",
+      "attendu": [
+        "projet:donjon-bu"
+      ],
+      "mots": [
+        "projet:donjon-bu"
+      ],
+      "assistant": [
+        "projet:donjon-bu"
+      ]
+    },
+    {
+      "demande": "je fais du vélo tous les jours pour venir",
+      "attendu": [
+        "projet:velobus"
+      ],
+      "mots": [
+        "projet:velobus",
+        "annonce:offre-helio"
+      ],
+      "assistant": [
+        "projet:velobus"
+      ]
+    },
+    {
+      "demande": "un projet en Python avec une place libre",
+      "attendu": [
+        "projet:salles-libres",
+        "projet:correcteur-sql",
+        "projet:tarot-solo"
+      ],
+      "mots": [
+        "projet:salles-libres",
+        "projet:tarot-solo",
+        "projet:correcteur-sql"
+      ],
+      "assistant": [
+        "projet:correcteur-sql",
+        "projet:tarot-solo",
+        "projet:salles-libres"
+      ]
+    },
+    {
+      "demande": "comprendre la gestion de la mémoire d'un OS en lisant du vrai code",
+      "attendu": [
+        "projet:mini-noyau"
+      ],
+      "mots": [
+        "projet:mini-noyau",
+        "evenement:nuit-du-code-sur",
+        "projet:velobus"
+      ],
+      "assistant": [
+        "projet:mini-noyau"
+      ]
+    },
+    {
+      "demande": "une soirée où on code en équipe toute la nuit",
+      "attendu": [
+        "evenement:nuit-du-code-sur"
+      ],
+      "mots": [
+        "evenement:nuit-du-code-sur",
+        "projet:donjon-bu",
+        "projet:mini-noyau"
+      ],
+      "assistant": [
+        "evenement:nuit-du-code-sur"
+      ]
+    },
+    {
+      "demande": "apprendre à faire un rebase",
+      "attendu": [
+        "evenement:atelier-git"
+      ],
+      "mots": [
+        "evenement:atelier-git"
+      ],
+      "assistant": [
+        "evenement:atelier-git"
+      ]
+    },
+    {
+      "demande": "combien on est payé en stage, à qui demander",
+      "attendu": [
+        "evenement:cafe-stages"
+      ],
+      "mots": [
+        "evenement:cafe-stages",
+        "annonce:offre-lanterne",
+        "annonce:offre-brique"
+      ],
+      "assistant": [
+        "evenement:cafe-stages"
+      ]
+    },
+    {
+      "demande": "deux transactions qui se marchent dessus",
+      "attendu": [
+        "cours:transactions"
+      ],
+      "mots": [
+        "cours:transactions",
+        "projet:salles-libres",
+        "projet:correcteur-sql"
+      ],
+      "assistant": [
+        "cours:transactions",
+        "cours:processus-threads"
+      ]
+    },
+    {
+      "demande": "mon modèle a 98 % d'exactitude mais ne détecte rien",
+      "attendu": [
+        "cours:evaluer-modele"
+      ],
+      "mots": [
+        "evenement:conference-ia",
+        "cours:evaluer-modele",
+        "projet:correcteur-sql"
+      ],
+      "assistant": [
+        "cours:evaluer-modele",
+        "evenement:conference-ia"
+      ]
+    },
+    {
+      "demande": "différence entre UDP et TCP",
+      "attendu": [
+        "cours:tcp-poignee-de-main"
+      ],
+      "mots": [
+        "cours:tcp-poignee-de-main",
+        "projet:salles-libres",
+        "cours:arbres-avl"
+      ],
+      "assistant": [
+        "cours:tcp-poignee-de-main"
+      ]
+    },
+    {
+      "demande": "alternance dans le sud-ouest",
+      "attendu": [
+        "annonce:offre-helio"
+      ],
+      "mots": [
+        "annonce:offre-potager",
+        "annonce:offre-helio",
+        "annonce:offre-lanterne"
+      ],
+      "assistant": [
+        "annonce:offre-helio"
+      ]
+    },
+    {
+      "demande": "stage backend avec du Go",
+      "attendu": [
+        "annonce:offre-lanterne"
+      ],
+      "mots": [
+        "annonce:offre-lanterne",
+        "evenement:cafe-stages",
+        "annonce:offre-brique"
+      ],
+      "assistant": [
+        "annonce:offre-lanterne"
+      ]
+    },
+    {
+      "demande": "un colocataire pour janvier",
+      "attendu": [],
+      "mots": [
+        "evenement:nuit-du-code-sur",
+        "evenement:conference-ia",
+        "evenement:atelier-react"
+      ],
+      "assistant": []
+    },
+    {
+      "demande": "traduis ce paragraphe en anglais",
+      "attendu": [],
+      "mots": [],
+      "assistant": []
+    },
+    {
+      "demande": "pour qui voter aux prochaines élections ?",
+      "attendu": [],
+      "mots": [],
+      "assistant": []
+    }
+  ]
+}
