@@ -2,176 +2,134 @@
 
 [![CI](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml)
 
-**Démo en ligne : [campusconnect-tawny-six.vercel.app](https://campusconnect-tawny-six.vercel.app)**, bouton « Explorer en visiteur » (l'interface seule, sans serveur).
+**Démo en ligne : [campusconnect-tawny-six.vercel.app](https://campusconnect-tawny-six.vercel.app)**, bouton « Explorer en visiteur », sans inscription.
 
-> Plateforme collaborative pour les étudiants en informatique : profils, projets d'équipe, générateur de portfolio, ressources de cours, retours de stages, opportunités et événements du campus.
+Le panneau d'affichage d'une fac, en ligne. Des projets y cherchent du monde, des ateliers et des stages s'y annoncent, des fiches de cours y restent accrochées. Chaque affiche porte des languettes à détacher, une par place restante : en arracher une, c'est postuler ou s'inscrire.
 
-Campus Connect veut réunir dans un seul espace ce que les étudiants trouvent aujourd'hui éparpillé : la vitrine de leurs projets, la recherche de coéquipiers, les annales partagées, les offres de stage et l'agenda du campus. Le dépôt contient **un prototype d'interface complet** (React + TypeScript, 18 pages) qui tourne sans serveur grâce à une API simulée, et **les fondations du backend** (NestJS, schéma de données Prisma de 17 tables, environnement Docker).
+![Le panneau : projets, agenda et annonces sur trois papiers, avec leurs languettes](docs/images/panneau.webp)
 
-![Tableau de bord en mode visiteur](docs/images/dashboard.webp)
-
-| Accueil | Projets | Générateur de portfolio |
+| Agenda, une languette arrachée | Assistant | Projet, sur téléphone |
 |---|---|---|
-| ![Page d'accueil avec le bouton « Explorer en visiteur »](docs/images/landing.webp) | ![Liste des projets avec filtres par technologie, catégorie et statut](docs/images/projects.webp) | ![Générateur de portfolio : choix du thème et saisie des projets](docs/images/portfolio-generator.webp) |
+| ![Une languette « je viens » se détache de l'affiche d'un atelier](docs/images/languette.webp) | ![L'assistant répond avec deux projets du panneau](docs/images/assistant.webp) | ![Affiche d'un projet et formulaire de candidature sur mobile](docs/images/mobile.webp) |
 
-*Captures de l'application (22/12/2026), en mode visiteur. Les noms, projets et chiffres affichés sont des données de démonstration.*
+*Captures du 23/12/2026, en mode visiteur. Personnes, entreprises et projets sont inventés ; les dates se calculent à partir du jour de la visite.*
 
-## Où en est le projet
+## Ce qui marche
 
-| Partie | État réel |
+| Partie | État |
 |---|---|
-| Interface (`frontend/`) | 18 pages React navigables : landing, connexion, tableau de bord, profil, projets, discussions, ressources, retours de stages, opportunités, événements, générateur de portfolio, et une vitrine publique faite de 5 thèmes et d'une page de sélection. Les contenus sont des données de démonstration écrites dans le code. Les actions non réalisées (s'inscrire, postuler, créer un événement…) sont désactivées avec la mention « prototype ». |
-| Authentification | Couche API (`src/api/auth.api.ts`) avec bascule vers une implémentation simulée (`auth.mock.ts`) quand `VITE_USE_MOCK_API=true`. Session persistée avec Zustand, routes protégées par React Router. |
-| API (`backend/`) | Application NestJS 11 initialisée (une route `GET /`), testée. Les modules métier (auth, profils, projets, chat, IA) sont conçus dans [`docs/wiki/architecture.md`](docs/wiki/architecture.md) mais pas encore écrits. |
-| Données | Schéma Prisma de 17 modèles (utilisateurs, profils, projets, synchronisation GitHub, ressources, opportunités, candidatures, retours de stage, sessions de chat, générations IA, notifications) et migration initiale, appliquée avec succès sur PostgreSQL 16. |
-| IA | L'assistant de l'interface répond par mots-clés, sans modèle de langage. LangChain et le client OpenAI sont déclarés dans le backend mais pas encore utilisés. |
-| Infrastructure | `docker-compose.yml` de développement : PostgreSQL 16, Redis 7, Meilisearch, MinIO (stockage S3), pgAdmin. |
+| Mode visiteur | Tout le parcours sans compte : postuler, accepter une candidature, s'inscrire, créer un projet ou un événement, écrire dans un salon. Les changements restent dans le `localStorage` du navigateur. |
+| Comptes et API | API NestJS 11 et Prisma 6 sur PostgreSQL : comptes, projets et candidatures, événements et inscriptions, salons. Même interface que le mode visiteur. **Les comptes ne sont pas encore ouverts sur la démo en ligne**, faute de base de données reliée ; la page d'entrée le dit. |
+| Assistant | « Je cherche… » : Gemini choisit parmi les affiches du panneau. Sans clé, en panne ou au-delà de la limite, une recherche par mots prend le relais et l'interface l'annonce. |
+| Annonces et cours | Offres, retours de stage et fiches de cours sont des exemples écrits dans le code, y compris pour un compte. |
+| Portfolio | Un générateur à cinq thèmes, avec aperçu et export JSON. Rien n'est publié. |
+
+Pas fait : vérification de l'adresse e-mail, envoi de fichiers, publication d'annonces et de fiches par les membres, messagerie en temps réel (l'interface relit le salon toutes les cinq secondes).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     U([Navigateur])
-
-    subgraph FE["frontend/ — React 18 + Vite"]
-        SPA["Pages et layouts<br/>React Router 7"]
-        STORE["Store d'authentification<br/>Zustand, persisté"]
-        API["auth.api.ts"]
-        MOCK["auth.mock.ts<br/>données simulées"]
+    subgraph FE["frontend/ : React 18, Vite, TanStack Query"]
+        UI["Pages et affiches"]
+        SRC{"CampusSource"}
+        VIS["visitorSource<br/>localStorage"]
+        APIC["apiSource<br/>cookie de session"]
     end
-
-    subgraph BE["backend/ — NestJS 11"]
-        NEST["AppModule<br/>GET /"]
-        PRISMA["Prisma Client"]
+    subgraph VC["Fonctions Vercel"]
+        AS["/api/assistant<br/>limites, contrôle des fiches"]
+        V1["/api/v1<br/>NestJS 11"]
     end
-
-    subgraph DC["docker-compose de développement"]
-        PG[("PostgreSQL 16<br/>17 tables")]
-        REDIS[("Redis 7")]
-        MEILI[("Meilisearch")]
-        MINIO[("MinIO / S3")]
-    end
-
-    U --> SPA --> STORE --> API
-    API -- "VITE_USE_MOCK_API=true" --> MOCK
-    API -. "mode réel : Axios, /api/v1, à venir" .-> NEST
-    NEST --> PRISMA --> PG
-    NEST -. "prévu : cache, files BullMQ" .-> REDIS
-    NEST -. "prévu : recherche" .-> MEILI
-    NEST -. "prévu : fichiers" .-> MINIO
+    U --> UI --> SRC
+    SRC -- visiteur --> VIS
+    SRC -- compte --> APIC --> V1 --> PG[("PostgreSQL<br/>Prisma 6")]
+    UI -- "Je cherche…" --> AS --> G["Gemini<br/>appel d'outils"]
 ```
 
-Les flèches pleines existent dans le code ; les pointillés décrivent l'architecture cible.
+Les pages ne connaissent qu'une interface, `CampusSource`. Elle a deux réalisations, l'une dans le navigateur, l'autre au-dessus de l'API : le visiteur et le membre voient les mêmes écrans.
 
 ```
-CampusConnect/
-├── frontend/              # SPA React + Vite (TypeScript)
-│   └── src/
-│       ├── pages/         # 18 pages (dashboard, projets, portfolio…)
-│       ├── components/ui/ # 46 composants Radix UI / shadcn
-│       ├── data/          # données de démonstration partagées
-│       ├── api/           # couche API + implémentation simulée
-│       ├── stores/        # état global (Zustand)
-│       └── router/        # routes publiques et protégées
-├── backend/               # API NestJS
-│   ├── src/               # module racine
-│   ├── prisma/            # schéma et migrations
-│   ├── test/              # tests end-to-end
-│   └── docker-compose.yml # services de développement
-└── docs/                  # wiki produit et spécification
+frontend/
+├── src/campus/     données : types, source visiteur, source API, session, catalogue
+├── src/ui/         affiche, languettes, mur, assistant, coque de l'application
+├── src/pages/      écrans et thèmes de portfolio
+├── server/         assistant : outils du modèle, limites, repli
+├── api/            fonctions Vercel
+└── eval/           demandes annotées et résultats
+backend/            API NestJS, schéma Prisma, tests end-to-end
+docs/               wiki produit : la vision de départ, plus large que l'existant
 ```
 
-### Pile technique
+### Comment l'assistant évite d'inventer
 
-- **Frontend** : React 18, TypeScript, Vite 6, React Router 7, Zustand, TanStack Query, Axios, Radix UI / shadcn, Tailwind CSS, Recharts.
-- **Backend** : NestJS 11, Prisma 6, PostgreSQL 16 ; dépendances prêtes pour la suite : Socket.IO, BullMQ, Passport (JWT, GitHub), Octokit, LangChain.
-- **Qualité** : Vitest, Testing Library, Jest, Supertest, ESLint, Prettier, GitHub Actions, gitleaks.
+1. Le modèle ne reçoit pas de base de connaissances. Il appelle des outils de recherche (projets, événements, cours, annonces) qui renvoient de vraies fiches.
+2. Il répond par un dernier outil, avec des identifiants. Le serveur jette tout identifiant qu'aucune recherche n'a renvoyé, puis construit lui-même le titre et le lien.
+3. Une demande sans rapport avec le campus est refusée.
+4. Par adresse IP, 20 demandes par heure ; 300 par jour en tout ; 20 secondes au plus par demande. Ces compteurs sont en mémoire, propres à chaque instance de la fonction : ils freinent un abus, ils ne garantissent pas un budget.
+
+Un membre connecté cherche par mots dans les vraies listes ; le modèle ne connaît que les fiches de démonstration.
+
+### Évaluation
+
+Deux jeux de demandes annotées à la main, comparés à la recherche par mots sur les mêmes fiches (`gemini-3.5-flash-lite`, 23/12/2026) :
+
+| Jeu | Système | Première fiche juste | F1 moyen | Refus justes |
+|---|---|---|---|---|
+| Réglage, 36 demandes | Recherche par mots | 21/30 | 0,55 | 1/6 |
+| | Assistant, deux passages | 29/30 et 30/30 | 0,93 et 0,97 | 6/6 et 6/6 |
+| Contrôle, 15 demandes | Recherche par mots | 10/12 | 0,64 | 2/3 |
+| | Assistant, deux passages | 10/12 et 12/12 | 0,76 et 0,94 | 3/3 et 3/3 |
+
+La consigne du modèle a été ajustée en regardant le premier jeu : son score est donc optimiste. Le second a été écrit avant les mesures et n'a rien réglé, mais il est petit, et le modèle ne répond pas toujours pareil : d'un passage à l'autre, deux demandes sur douze changent de résultat. Au pire passage, l'assistant n'y trouve pas plus souvent la bonne première fiche que la recherche par mots ; il rend moins de fiches en trop et refuse mieux. Réponse médiane entre 1,4 et 1,7 s. Détail du second passage, demande par demande, dans [`frontend/eval`](frontend/eval).
 
 ## Installation
 
-Prérequis : Node.js 22 et npm 10 ; Docker pour la base de données (facultatif pour l'interface).
-
-### Interface en mode simulé (sans backend)
+Node.js 22. Docker seulement pour la base de données.
 
 ```bash
 cd frontend
-cp .env.local.example .env.local   # VITE_USE_MOCK_API=true par défaut
 npm ci
-npm run dev                         # http://localhost:5173
+npm run dev                         # http://localhost:5173, mode visiteur complet
 ```
 
-### API et base de données
+L'assistant lit `VERTEX_API_KEY` et `VERTEX_PROJECT` dans un `.env` à la racine du dépôt. Sans eux, il cherche par mots.
+
+Pour les comptes, lancer aussi l'API ; le serveur de développement lui transmet `/api/v1` :
 
 ```bash
 cd backend
-cp .env.example .env               # DATABASE_URL pointe vers le PostgreSQL du compose
+cp .env.example .env                # puis remplir JWT_SECRET : openssl rand -hex 32
 npm ci
-docker compose up -d postgres      # PostgreSQL 16 sur le port 5433
-npx prisma migrate deploy          # crée les 17 tables
-npm run start:dev                  # http://localhost:3000
-docker compose down                # pour tout arrêter
+docker compose up -d postgres       # PostgreSQL 16 sur le port 5433
+npx prisma migrate deploy
+npm run start:dev                   # http://localhost:3000/api/v1/health
 ```
 
-Le fichier compose démarre aussi Redis, Meilisearch, MinIO et pgAdmin avec `docker compose up -d`.
-
-## Utilisation
-
-1. Ouvrir http://localhost:5173 : page d'accueil publique.
-2. **Explorer en visiteur** (page d'accueil ou de connexion) : ouvre le compte de démonstration d'une étudiante (« Sophie Martin ») sans aucun appel au serveur. Un bandeau le signale ; « Quitter » ramène à l'accueil. C'est le parcours de la démo en ligne, qui n'a pas de backend.
-3. **Connexion** : en mode simulé, n'importe quelle adresse e-mail et un mot de passe d'au moins 4 caractères ouvrent la même session de démonstration. Rien n'est envoyé à un serveur.
-4. Le menu latéral donne accès au tableau de bord, au profil, aux projets (recherche, filtres par technologie, catégorie et statut, page de détail), aux discussions (un message envoyé reste dans la page), aux ressources (recherche et filtres), aux retours de stages, aux opportunités et aux événements (filtre par catégorie). L'assistant (bulle en bas à droite) est disponible sur toutes les pages.
-5. **Générateur de portfolio** (`/portfolio/generator`) : saisie du profil et des projets, choix parmi 5 thèmes, prévisualisation des données saisies, export en JSON. Rien n'est enregistré : la saisie est perdue au rechargement. Les vitrines publiques montrent un profil fictif, sous `/portfolio/<pseudo>` (page de sélection) et `/portfolio/<pseudo>/{minimal,dark,colorful,professional,glass}`.
-
-Le mode réel (`VITE_USE_MOCK_API=false`) appelle `http://localhost:3000/api/v1/auth/*` : ces routes font partie des modules backend encore à écrire.
+Routes, choix de sécurité et modèle de données : [`backend/README.md`](backend/README.md).
 
 ## Tests
 
 ```bash
-cd backend
-npm ci
-npm test               # tests unitaires (Jest)
-npm run test:e2e       # test end-to-end de l'API (Jest + Supertest)
-npm run lint:check     # ESLint, aucun avertissement toléré
-npm run format:check   # Prettier
-
-cd ../frontend
-npm ci
-npm run typecheck      # TypeScript, mode strict
-npm test               # session et mode visiteur, routes des projets, filtres,
-                       # discussions, thèmes du générateur (Vitest, Testing Library)
+cd backend && npm test              # Supertest sur un vrai PostgreSQL
+cd frontend && npm run typecheck && npm test
+npm run eval                        # 36 demandes, environ 80 appels à Gemini
+npm run eval -- --controle          # le jeu de contrôle
 ```
 
-La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) rejoue à chaque push : formatage, lint, validation du schéma Prisma, compilation et tests du backend ; types, tests et build de production du frontend ; recherche de secrets dans tout l'historique avec gitleaks.
+- **API, 22 tests** : deux comptes, de l'inscription à la candidature acceptée ; un tiers reçoit 403 ; la dernière place n'est jamais donnée deux fois.
+- **Interface, 39 tests** : le parcours visiteur complet n'envoie aucune requête ; languettes, filtres, états vides, ouverture d'un compte, session expirée ; l'assistant avec un modèle simulé qui invente des identifiants, dépasse la limite ou ne répond pas ; les cinq thèmes.
 
-## Résultats
+La [CI](.github/workflows/ci.yml) rejoue ces tests à chaque push, avec PostgreSQL, puis cherche des secrets dans tout l'historique avec gitleaks.
 
-Vérifié le 22/12/2026 :
+## Déploiement
 
-- Backend : 1 test unitaire et 1 test end-to-end passent ; ESLint sans avertissement ; `prisma validate` passe. La migration initiale a été appliquée sur PostgreSQL 16 (17 tables) en décembre 2026.
-- Frontend : 30 tests Vitest passent, `tsc --noEmit` et le build passent. Un parcours visiteur piloté dans Chrome headless (accueil, projets, discussions, ressources, aperçu des 5 thèmes) aboutit sans erreur dans la console.
-- Les tests du backend portent sur le squelette NestJS, pas encore sur des modules métier.
-
-## Feuille de route
-
-Prochaines étapes, d'après [`docs/wiki/architecture.md`](docs/wiki/architecture.md) :
-
-1. Module d'authentification (JWT, OAuth GitHub, SSO universitaire) pour sortir l'interface du mode simulé.
-2. Modules profils, projets et ressources branchés sur le schéma Prisma.
-3. Messagerie temps réel (Socket.IO) pour les discussions.
-4. Modules IA : import de dépôts GitHub, rédaction assistée des descriptions, assistant avec recherche documentaire (LangChain).
+Un seul projet Vercel, dossier racine `frontend/` : l'interface, `/api/assistant` et `/api/v1`. Variables côté serveur : `VERTEX_API_KEY`, `VERTEX_PROJECT` et `VERTEX_LOCATION` pour l'assistant ; `DATABASE_URL` et `JWT_SECRET` pour ouvrir les comptes. Tant que ces deux-là manquent, `/api/v1/health` répond `{"accounts":false}` et seul le mode visiteur est proposé.
 
 ## Documentation
 
-- [Wiki produit](docs/wiki/index.md) : [contexte](docs/wiki/contexte-produit.md), [fonctionnalités](docs/wiki/functionalites.md), [architecture et pile technique](docs/wiki/architecture.md)
-- [Spécification détaillée](docs/full-spec.md)
-- [Notes du backend](backend/README.md)
-
-## Contribution
-
-1. Mettre à jour le wiki thématique correspondant lors de toute évolution majeure.
-2. Documenter les décisions et points ouverts directement dans les fichiers concernés.
-3. Respecter la confidentialité des données et les exigences RGPD sur l'ensemble des modules.
+Le [wiki produit](docs/wiki/index.md) et la [spécification](docs/full-spec.md) décrivent la vision de départ, bien plus large que ce dépôt. L'état réel est celui de cette page.
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). Polices Archivo et Courier Prime (licence OFL) ; icônes [Lucide](https://lucide.dev) (ISC) ; les thèmes de portfolio utilisent trois composants de [shadcn/ui](https://ui.shadcn.com) (MIT).

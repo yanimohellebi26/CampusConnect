@@ -69,7 +69,7 @@ function toView(project: ProjectRow, meId: string): ProjectView {
     author: toPerson(project.user),
     members: project.members.map((member) => ({
       ...toPerson(member.user),
-      role: member.role === 'owner' ? 'Auteur du projet' : 'Équipe',
+      role: member.role === 'owner' ? 'Porte le projet' : 'Équipe',
     })),
     isMine,
     myApplication: mine ? { id: mine.id, status: mine.status } : null,

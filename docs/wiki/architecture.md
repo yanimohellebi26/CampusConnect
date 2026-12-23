@@ -2,7 +2,7 @@
 
 Cette fiche décrit l'architecture cible de Campus Connect et les principes structurants qui guident sa mise en oeuvre. Elle doit être ajustée au fur et à mesure des choix techniques confirmés.
 
-> **Ce document décrit une cible, pas l'existant.** Le dépôt contient aujourd'hui un prototype d'interface qui tourne sur des données de démonstration, un squelette NestJS (une route `GET /`) et un schéma Prisma. L'état réel est résumé dans « État d'avancement du projet ».
+> **Ce document décrit une cible, pas l'existant.** Le dépôt contient aujourd'hui une interface React, une API NestJS (comptes, projets, candidatures, événements, salons) sur PostgreSQL et un assistant Gemini. L'architecture réelle est dans le [README](../../readme.md), et l'écart avec cette cible dans « État d'avancement du projet ».
 
 ## Vue d'ensemble
 
@@ -45,16 +45,16 @@ Frontend (Vite/React, CDN)
 
 | Couche | Technologies | Raison principale | État |
 | --- | --- | --- | --- |
-| Front-end | React 18, Vite 6, Tailwind/Shadcn UI | DX rapide, composants réutilisables, theming portfolio | Prototype, données de démonstration |
-| Back-end | **NestJS 11 (TypeScript)** | Cohérence de langage, modularité, support websockets | Squelette, une route `GET /` |
-| Base de données | **PostgreSQL 16 + Prisma** | Modélisation relationnelle riche, migrations fiables | Schéma (17 modèles) et migration initiale, pas encore utilisés par l'API |
-| Caches & files | **Redis 7 + BullMQ** | Sessions, notifications temps réel, files d'événements, queue workers | Service Docker de développement, pas encore utilisé |
-| Recherche | **Meilisearch** | Filtrage projets/ressources, typo-tolerant, français | Service Docker de développement, pas encore utilisé |
+| Front-end | React 18, Vite 6, Tailwind/Shadcn UI | DX rapide, composants réutilisables, theming portfolio | Fait, sans Tailwind : CSS écrit à la main |
+| Back-end | **NestJS 11 (TypeScript)** | Cohérence de langage, modularité, support websockets | Fait pour les comptes, projets, candidatures, événements et salons |
+| Base de données | **PostgreSQL 16 + Prisma** | Modélisation relationnelle riche, migrations fiables | Schéma de 23 modèles, dont 11 utilisés par l'API |
+| Caches & files | **Redis 7 + BullMQ** | Sessions, notifications temps réel, files d'événements, queue workers | Abandonné pour l'instant, retiré du dépôt |
+| Recherche | **Meilisearch** | Filtrage projets/ressources, typo-tolerant, français | Abandonné pour l'instant, retiré du dépôt |
 | Vector store | **Pinecone** (prod) / pgvector (dev) | RAG pour assistant et recommandations | À faire |
-| IA & LLM | **OpenAI GPT-4 Turbo + LangChain** | Génération contenu, chatbot, descriptions projets | À faire |
+| IA & LLM | **Gemini**, sans bibliothèque | Assistant qui choisit parmi les affiches | Fait pour la recherche ; la génération de contenu reste à faire |
 | GitHub Integration | **Octokit + OAuth** | Import/Publish repositories automatique | À faire |
-| Messaging temps réel | **Socket.IO** | Salons de communication, notifications in-app | À faire |
-| Stockage fichiers | **MinIO (dev) / S3 (prod)** | CV, médias projets, ressources PDF | Service Docker de développement, pas encore utilisé |
+| Messaging temps réel | **Socket.IO** | Salons de communication, notifications in-app | À faire : les salons relisent l'API toutes les cinq secondes |
+| Stockage fichiers | **MinIO (dev) / S3 (prod)** | CV, médias projets, ressources PDF | Abandonné pour l'instant, retiré du dépôt |
 | Observabilité | Prometheus, Grafana, Loki | Metrics, logs centralisés, alerting | À faire |
 
 ## Services applicatifs
@@ -180,18 +180,18 @@ Frontend (Vite/React, CDN)
 
 ### Fait
 
-1. **Interface React** : 18 pages navigables sur des données de démonstration, mode visiteur, session simulée.
-2. **Squelette NestJS** : module racine et route `GET /`, testés. Aucun module métier.
-3. **Docker Compose de développement** : PostgreSQL, Redis, Meilisearch, MinIO, pgAdmin.
-4. **Schéma Prisma** : 17 modèles et migration initiale.
+1. **Interface React** : panneau, projets, agenda, annonces, cours, salons, profil, générateur de portfolio. Mode visiteur et mode connecté.
+2. **API NestJS** : comptes, projets et candidatures, événements et inscriptions, salons, testés sur PostgreSQL.
+3. **Assistant** : Gemini avec appel d'outils, limites et repli, évalué sur 51 demandes annotées.
+4. **Schéma Prisma** : 23 modèles et deux migrations.
 5. **CI GitHub Actions** : lint, types, tests, builds et recherche de secrets.
 
 ### À faire ensuite
 
-1. **Module Auth** - JWT + GitHub OAuth + SSO universitaire
-2. **Module Profiles** - CRUD profils + upload documents + statistiques
+1. **Module Auth** - GitHub OAuth + SSO universitaire + vérification de l'adresse e-mail
+2. **Module Profiles** - upload documents + statistiques
 3. **Module AI/GitHub** - Import repositories + génération descriptions IA + publication automatique
-4. **Module AI/Chatbot** - RAG + LangChain + contexte utilisateur
+4. **Module AI/Chatbot** - recherche dans les données réelles des membres
 5. **Module AI/Portfolio** - Sélection intelligente projets + optimisation SEO/ATS
 
 ### Plus tard
@@ -222,7 +222,7 @@ Frontend (Vite/React, CDN)
 
 ## Arborescence cible du backend
 
-Seuls `src/main.ts`, `src/app.*`, `prisma/`, `test/` et `docker-compose.yml` existent aujourd'hui.
+Cible de départ. Aujourd'hui, `src/` contient `auth/`, `projects/`, `rooms/` et `events/`, sans dossier `modules/`.
 
 ```
 campusconnect-backend/
@@ -417,4 +417,4 @@ campusconnect-backend/
 ```
 
 ---
-Dernière mise à jour : 22/12/2026
+Dernière mise à jour : 23/12/2026

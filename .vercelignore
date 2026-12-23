@@ -11,4 +11,5 @@ PLAN_PORTFOLIO.md
 **/coverage
 backend/dist
 frontend/build
+frontend/build-server
 frontend/eval
