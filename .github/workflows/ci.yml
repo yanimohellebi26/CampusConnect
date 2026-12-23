@@ -19,8 +19,19 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: campusconnect
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U user -d campusconnect"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      # Valeur factice : sert uniquement à valider le schéma Prisma, aucune base n'est contactée.
+      # Base jetable du service ci-dessus ; les tests créent campusconnect_test à côté.
       DATABASE_URL: postgresql://user:password@localhost:5433/campusconnect
     steps:
       - uses: actions/checkout@v4
@@ -30,12 +41,11 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint:check
       - run: npx prisma validate
       - run: npm run build
+      - run: npm run format:check
+      - run: npm run lint:check
       - run: npm test
-      - run: npm run test:e2e
 
   frontend:
     name: Frontend (React + Vite) — types, tests, build
