@@ -6,13 +6,13 @@
 
 Le panneau d'affichage d'une fac, en ligne. Des projets y cherchent du monde, des ateliers et des stages s'y annoncent, des fiches de cours y restent accrochées. Chaque affiche porte des languettes à détacher, une par place restante : en arracher une, c'est postuler ou s'inscrire.
 
-![Le panneau : projets, agenda et annonces sur trois papiers, avec leurs languettes](docs/images/panneau.webp)
+![Le panneau : affiches illustrées agrafées sur une feutrine bleue, avec leurs languettes](docs/images/panneau.webp)
 
-| Agenda, une languette arrachée | Assistant | Projet, sur téléphone |
+| Agenda, une languette arrachée | Assistant, recherche de secours | Projet, sur téléphone |
 |---|---|---|
-| ![Une languette « je viens » se détache de l'affiche d'un atelier](docs/images/languette.webp) | ![L'assistant répond avec deux projets du panneau](docs/images/assistant.webp) | ![Affiche d'un projet et formulaire de candidature sur mobile](docs/images/mobile.webp) |
+| ![Une languette « je viens » arrachée à l'affiche d'un atelier](docs/images/languette.webp) | ![Sans modèle, l'assistant l'annonce et cherche par mots : une fiche, un projet, une annonce](docs/images/assistant.webp) | ![Affiche d'un projet et formulaire de candidature sur mobile](docs/images/mobile.webp) |
 
-*Captures du 23/12/2026, en mode visiteur. Personnes, entreprises et projets sont inventés ; les dates se calculent à partir du jour de la visite.*
+*Captures du 24/12/2026, en mode visiteur. Personnes, entreprises et projets sont inventés ; les dates se calculent à partir du jour de la visite.*
 
 ## Ce qui marche
 
@@ -132,4 +132,4 @@ Le [wiki produit](docs/wiki/index.md) et la [spécification](docs/full-spec.md) 
 
 ## Licence
 
-[MIT](LICENSE). Polices Archivo et Courier Prime (licence OFL) ; icônes [Lucide](https://lucide.dev) (ISC) ; les thèmes de portfolio utilisent trois composants de [shadcn/ui](https://ui.shadcn.com) (MIT).
+[MIT](LICENSE). Polices Archivo et Playwrite France (licence OFL) ; icônes [Lucide](https://lucide.dev) (ISC) ; illustrations et textures faites pour ce projet.
