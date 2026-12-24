@@ -6,7 +6,11 @@
   "outputDirectory": "build",
   "regions": ["cdg1"],
   "functions": {
-    "api/*": { "maxDuration": 30 }
+    "api/v1.js": {
+      "maxDuration": 30,
+      "includeFiles": "../backend/node_modules/.prisma/client/{query_compiler_bg.wasm,schema.prisma}"
+    },
+    "api/assistant.mjs": { "maxDuration": 30 }
   },
   "rewrites": [
     { "source": "/api/v1/(.*)", "destination": "/api/v1" },
