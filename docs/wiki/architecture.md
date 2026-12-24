@@ -180,7 +180,7 @@ Frontend (Vite/React, CDN)
 
 ### Fait
 
-1. **Interface React** : panneau, projets, agenda, annonces, cours, salons, profil, générateur de portfolio. Mode visiteur et mode connecté.
+1. **Interface React** : accueil, projets, agenda, annonces, cours, salons, profil, générateur de portfolio. Mode visiteur et mode connecté.
 2. **API NestJS** : comptes, projets et candidatures, événements et inscriptions, salons, testés sur PostgreSQL.
 3. **Assistant** : Gemini avec appel d'outils, limites et repli, évalué sur 51 demandes annotées.
 4. **Schéma Prisma** : 23 modèles et deux migrations.

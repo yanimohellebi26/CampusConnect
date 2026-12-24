@@ -48,8 +48,9 @@ export function MemberHeader({ me }: { me: Me }) {
           Mon suivi
           {count > 0 && <span className="head__count">{count}</span>}
         </Link>
-        <NavLink className="head__me" to="/profile" aria-label={`Profil de ${name}`}>
+        <NavLink className="head__me" to="/profile">
           <Avatar person={{ id: me.id, name }} size={36} />
+          <span className="sr-only">Profil de {name}</span>
         </NavLink>
       </div>
     </header>

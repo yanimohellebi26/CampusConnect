@@ -14,9 +14,10 @@ import { EditProject, NewProject } from './pages/ProjectForm';
 import { Projects } from './pages/Projects';
 import { Resources } from './pages/Resources';
 import { Rooms } from './pages/Rooms';
+import { Broken, Loading, NotFound } from './ui/Screens';
 import { Shell } from './ui/Shell';
 
-export const routes: RouteObject[] = [
+const pages: RouteObject[] = [
   { path: '/', element: <Landing /> },
   { path: '/login', element: <Login /> },
   { path: '/credits', element: <Credits /> },
@@ -45,10 +46,14 @@ export const routes: RouteObject[] = [
     path: '/portfolio/:username/:theme?',
     lazy: async () => ({ Component: (await import('./pages/PortfolioShowcase')).PortfolioShowcase }),
   },
-  // Anciennes adresses, réunies dans les annonces.
+  // Anciennes adresses, réunies sur une page.
   { path: '/opportunities', element: <Navigate to="/annonces" replace /> },
   { path: '/internships', element: <Navigate to="/annonces" replace /> },
-  { path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: <NotFound /> },
+];
+
+export const routes: RouteObject[] = [
+  { errorElement: <Broken />, hydrateFallbackElement: <Loading />, children: pages },
 ];
 
 const router = createBrowserRouter(routes);

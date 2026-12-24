@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from './App';
+import { useKeptOffers } from './campus/kept';
 import { queryClient } from './campus/queries';
 import { useSession } from './campus/session';
 
@@ -14,6 +15,7 @@ let replies: Record<string, { status?: number; body: unknown }>;
 beforeEach(() => {
   requests = [];
   replies = { 'GET /api/v1/health': { body: { accounts: false } } };
+  useKeptOffers.setState({ ids: [] });
   window.scrollTo = () => {};
   Element.prototype.scrollIntoView = () => {};
   vi.stubGlobal('fetch', async (url: string, options: RequestInit = {}) => {
@@ -44,7 +46,8 @@ async function open(path: string, mode: 'visitor' | 'member' | null = 'visitor')
   return router;
 }
 
-const poster = async (id: string) => {
+/** La ligne d'une liste, retrouvée par son identifiant. */
+const row = async (id: string) => {
   await waitFor(() => expect(document.getElementById(id)).toBeTruthy());
   return within(document.getElementById(id)!);
 };
@@ -54,8 +57,8 @@ describe('mode visiteur', () => {
     const router = await open('/dashboard');
     expect(await screen.findByText('Projets qui cherchent du monde')).toBeTruthy();
     await router.navigate('/events');
-    fireEvent.click((await poster('atelier-git')).getByRole('button', { name: /Venir à/ }));
-    expect(await (await poster('atelier-git')).findByText('inscrit')).toBeTruthy();
+    fireEvent.click((await row('atelier-git')).getByRole('button', { name: /^S’inscrire/ }));
+    expect(await (await row('atelier-git')).findByText('Vous êtes inscrit')).toBeTruthy();
 
     await router.navigate('/projects/salles-libres');
     fireEvent.click(await screen.findByRole('button', { name: 'Postuler' }));
@@ -65,16 +68,16 @@ describe('mode visiteur', () => {
 
     await router.navigate('/projects/new');
     fireEvent.change(await screen.findByLabelText('Titre'), { target: { value: 'Horloge à marée' } });
-    fireEvent.change(screen.getByLabelText('Le projet'), { target: { value: 'Affiche la marée du port voisin.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Accrocher l’affiche' }));
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Affiche la marée du port voisin.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publier le projet' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Horloge à marée' })).toBeTruthy();
 
     await router.navigate('/events/new');
     fireEvent.change(await screen.findByLabelText('Titre'), { target: { value: 'Marée basse' } });
-    fireEvent.change(screen.getByLabelText('Ce qui s’y passe'), { target: { value: 'On ramasse des coques.' } });
-    fireEvent.change(screen.getByLabelText('Salle ou lieu'), { target: { value: 'La plage' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'On ramasse des coques.' } });
+    fireEvent.change(screen.getByLabelText('Lieu'), { target: { value: 'La plage' } });
     fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2099-06-01' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Accrocher l’affiche' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publier l’événement' }));
     // L'aperçu du formulaire porte déjà ce titre : on attend d'être revenu à l'agenda.
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeTruthy();
     expect(screen.getByText('Marée basse')).toBeTruthy();
@@ -95,15 +98,15 @@ describe('mode visiteur', () => {
 
   it('retrouve son inscription dans le suivi, et peut l’annuler', async () => {
     const router = await open('/events');
-    fireEvent.click((await poster('cafe-stages')).getByRole('button', { name: /Venir à/ }));
-    await (await poster('cafe-stages')).findByText('inscrit');
+    fireEvent.click((await row('cafe-stages')).getByRole('button', { name: /^S’inscrire/ }));
+    await (await row('cafe-stages')).findByText('Vous êtes inscrit');
     await router.navigate('/dashboard');
     const followUp = within((await screen.findByRole('heading', { name: 'Mon suivi' })).closest('section')!);
     expect(await followUp.findByText('Café des stages')).toBeTruthy();
 
     await router.navigate('/events');
-    fireEvent.click((await poster('cafe-stages')).getByRole('button', { name: 'Je ne viens plus' }));
-    await waitFor(async () => expect((await poster('cafe-stages')).queryByText('inscrit')).toBeNull());
+    fireEvent.click((await row('cafe-stages')).getByRole('button', { name: /^Annuler mon inscription/ }));
+    await waitFor(async () => expect((await row('cafe-stages')).queryByText('Vous êtes inscrit')).toBeNull());
   });
 
   it('accepte une candidature à son projet', async () => {
@@ -115,7 +118,7 @@ describe('mode visiteur', () => {
 
   it('filtre les projets, et sait dire que rien ne correspond', async () => {
     const router = await open('/projects');
-    await poster('salles-libres');
+    await row('salles-libres');
     const shown = () => document.querySelectorAll('.project');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'godot' } });
     expect(shown()).toHaveLength(1);
@@ -129,21 +132,49 @@ describe('mode visiteur', () => {
     expect(router.state.location.search).toBe('?type=IA&places=1');
   });
 
-  it('montre autant de languettes que de places', async () => {
+  it('compte les places restantes d’un événement', async () => {
     await open('/events');
-    await poster('atelier-git');
-    const left = () => document.querySelectorAll('#atelier-git .tab:not(.tab--gone):not(.tab--falling)').length;
-    expect(left()).toBe(4);
-    fireEvent.click(document.querySelector('#atelier-git .tab:not(.tab--gone)')!);
-    await waitFor(() => expect(left()).toBe(3));
+    expect((await row('atelier-git')).getByText('4 places restantes')).toBeTruthy();
+    fireEvent.click((await row('atelier-git')).getByRole('button', { name: /^S’inscrire/ }));
+    await (await row('atelier-git')).findByText('Vous êtes inscrit');
+    fireEvent.click((await row('atelier-git')).getByRole('button', { name: /^Annuler/ }));
+    expect(await (await row('atelier-git')).findByText('4 places restantes')).toBeTruthy();
+  });
+
+  it('filtre l’agenda, les stages et les fiches', async () => {
+    const router = await open('/events?type=Atelier');
+    await row('atelier-git');
+    expect(document.querySelectorAll('.event')).toHaveLength(2);
+
+    await router.navigate('/annonces');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Alternance' }));
+    expect(document.querySelectorAll('.offer')).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText('Ville'), { target: { value: 'Lyon' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
+    expect(document.querySelectorAll('.offer')).toHaveLength(5);
+
+    await router.navigate('/resources');
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'jointure' } });
+    expect(await screen.findByRole('heading', { name: 'Les jointures SQL sans se tromper' })).toBeTruthy();
+    expect(document.querySelectorAll('.sheet')).toHaveLength(1);
+  });
+
+  it('garde une offre, et la retrouve dans le suivi', async () => {
+    const router = await open('/annonces');
+    fireEvent.click(await screen.findByRole('button', { name: /^Garder l’offre : Interface web/ }));
+    expect(screen.getByRole('button', { name: /^Offre gardée/ }).getAttribute('aria-pressed')).toBe('true');
+    await router.navigate('/dashboard');
+    expect(await screen.findByText(/offre gardée/)).toBeTruthy();
   });
 
   it('ouvre une adresse directe, une ancienne adresse, un projet inconnu', async () => {
     const router = await open('/internships');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Annonces' })).toBeTruthy();
-    expect(document.title).toBe('Annonces, CampusConnect');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Stages et alternances' })).toBeTruthy();
+    expect(document.title).toBe('Stages et alternances, CampusConnect');
     await router.navigate('/projects/inconnu');
     expect(await screen.findByText('Ce projet n’existe plus', {}, { timeout: 4000 })).toBeTruthy();
+    await router.navigate('/nulle-part');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cette page n’existe pas' })).toBeTruthy();
   });
 });
 

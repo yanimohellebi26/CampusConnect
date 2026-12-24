@@ -3,7 +3,8 @@ const date = (options: Intl.DateTimeFormatOptions) => {
   return (iso: string) => format.format(new Date(iso));
 };
 
-export const weekday = date({ weekday: 'long' });
+export const shortWeekday = date({ weekday: 'short' });
+export const shortMonth = date({ month: 'short' });
 export const dayNumber = date({ day: 'numeric' });
 export const month = date({ month: 'long' });
 export const longDate = date({ weekday: 'long', day: 'numeric', month: 'long' });

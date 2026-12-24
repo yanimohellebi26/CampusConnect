@@ -221,7 +221,7 @@ export function Landing() {
                   Explorer en visiteur
                 </button>
                 {accounts.data && (
-                  <Link className="button button--quiet" to="/login">
+                  <Link className="button button--quiet" to="/login?nouveau">
                     Créer un compte
                   </Link>
                 )}

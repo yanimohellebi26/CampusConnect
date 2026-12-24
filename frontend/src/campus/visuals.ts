@@ -19,7 +19,12 @@ function visual(file: string): Visual | undefined {
 }
 
 export const projectPhoto = (id: string) => visual(`photos/${id}.webp`);
+/** Photo du métier, pour quelques offres seulement. */
+export const offerPhoto = (id: string) => visual(`photos/${id}.webp`);
 export const eventPoster = (id: string) => visual(`affiches/${id}.webp`);
 /** Une des fiches de crédits, avec l'image qu'elle décrit. */
 export const creditedFile = (file: string) => visual(file)?.src;
 export const HOME_PHOTO = visual('photos/accueil.webp');
+export const LOGIN_PHOTO = visual('photos/entree.webp');
+/** Fond du thème de portfolio « Verre ». */
+export const GLASS_PHOTO = visual('photos/verriere.webp');

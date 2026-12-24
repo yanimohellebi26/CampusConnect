@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useAction, useEvents } from '../campus/queries';
 import { EVENT_CATEGORIES, type CampusEvent, type EventCategory, type EventInput } from '../campus/types';
+import { plural } from '../lib/format';
 import { matchesSearch } from '../lib/search';
-import { Empty, Field, Filters, FormError, Loaded, PageHead } from '../ui/parts';
+import { useUrlFilters } from '../lib/urlFilters';
 import { Calendar, mondayOf } from '../ui/Calendar';
-import { eventPaper, Poster } from '../ui/Poster';
-import { EventFace, EventPoster } from '../ui/posters';
-import { TabsPreview } from '../ui/TearStrip';
+import { EventRow } from '../ui/EventRow';
+import { Choices, FilterForm, SearchBox } from '../ui/Filter';
+import { Field, FormError, Notice, PageTitle, Preview, QueryState } from '../ui/parts';
 
 const WEEK = 604_800_000;
 
@@ -23,78 +25,84 @@ function byWeek(events: CampusEvent[], now = new Date()): Array<[string, CampusE
   return [...groups];
 }
 
+function Agenda({ all }: { all: CampusEvent[] }) {
+  const { get, set, clear } = useUrlFilters();
+  const category = get('type');
+  const pool = all.filter((event) =>
+    matchesSearch(get('q'), [event.title, event.description, event.location, event.organizer.name]),
+  );
+  const shown = pool.filter((event) => !category || event.category === category);
+
+  if (all.length === 0) {
+    return (
+      <Notice title="Rien à l’agenda pour l’instant">
+        <p>Vous organisez quelque chose ? Il suffit d’un titre, d’une date et d’un lieu.</p>
+        <Link className="button" to="/events/new">
+          Proposer un événement
+        </Link>
+      </Notice>
+    );
+  }
+  return (
+    <div className="results">
+      <div className="agenda__side">
+        <FilterForm>
+          <SearchBox
+            label="Rechercher un événement"
+            placeholder="Sujet, salle, nom"
+            value={get('q')}
+            onChange={(value) => set('q', value)}
+          />
+          <Choices
+            legend="Type"
+            name="type"
+            all="Tous"
+            options={EVENT_CATEGORIES}
+            value={category}
+            onChange={(value) => set('type', value)}
+            count={(option) => pool.filter((event) => !option || event.category === option).length}
+          />
+        </FilterForm>
+        <Calendar events={shown} />
+      </div>
+      <div>
+        <div className="results__head">
+          <p role="status">{plural(shown.length, 'événement')}</p>
+        </div>
+        {byWeek(shown).map(([name, group]) => (
+          <section key={name} className="week">
+            <h2>{name}</h2>
+            <ul>
+              {group.map((event) => (
+                <EventRow key={event.id} event={event} />
+              ))}
+            </ul>
+          </section>
+        ))}
+        {shown.length === 0 && (
+          <Notice title="Aucun événement ne correspond">
+            <p>Essayez un autre mot, ou enlevez un filtre.</p>
+            <button type="button" className="button button--quiet" onClick={clear}>
+              Effacer les filtres
+            </button>
+          </Notice>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Events() {
   const events = useEvents();
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<EventCategory | null>(null);
-
   return (
-    <>
-      <PageHead title="Agenda" intro="Du plus proche au plus lointain. Une languette, c’est une place.">
-        <Link className="btn" to="/events/new">
-          Annoncer un événement
+    <div className="wrap">
+      <PageTitle title="Agenda">
+        <Link className="button" to="/events/new">
+          Proposer un événement
         </Link>
-      </PageHead>
-      <Filters
-        search={search}
-        onSearch={setSearch}
-        searchLabel="Sujet, salle, personne"
-        choices={EVENT_CATEGORIES}
-        choice={category}
-        onChoice={setCategory}
-        allLabel="Tout"
-      />
-      <Loaded query={events}>
-        {(all) => {
-          const shown = all.filter(
-            (event) =>
-              (!category || event.category === category) &&
-              matchesSearch(search, [event.title, event.description, event.location, event.organizer.name]),
-          );
-          if (shown.length > 0) {
-            return (
-              <div className="agenda">
-                <div className="agenda__side">
-                  <Calendar events={shown} />
-                </div>
-                <div className="agenda__list">
-                  {byWeek(shown).map(([name, group]) => (
-                    <section key={name} className="agenda__week">
-                      <h2 className="mid">{name}</h2>
-                      {group.map((event) => (
-                        <EventPoster key={event.id} event={event} />
-                      ))}
-                    </section>
-                  ))}
-                </div>
-              </div>
-            );
-          }
-          return all.length === 0 ? (
-            <Empty title="Rien à l’agenda">
-              <p>Aucun événement à venir. Une salle, une heure, un sujet suffisent pour en annoncer un.</p>
-              <Link className="btn" to="/events/new">
-                Annoncer un événement
-              </Link>
-            </Empty>
-          ) : (
-            <Empty title="Aucun événement ne correspond">
-              <p>Essayez un autre mot, ou revoyez tout l’agenda.</p>
-              <button
-                type="button"
-                className="btn btn--plain"
-                onClick={() => {
-                  setSearch('');
-                  setCategory(null);
-                }}
-              >
-                Tout revoir
-              </button>
-            </Empty>
-          );
-        }}
-      </Loaded>
-    </>
+      </PageTitle>
+      <QueryState query={events}>{(all) => <Agenda all={all} />}</QueryState>
+    </div>
   );
 }
 
@@ -119,7 +127,7 @@ function readForm(form: HTMLFormElement): EventInput {
   };
 }
 
-/** L'affiche telle qu'elle sera, à partir d'un formulaire encore incomplet. */
+/** L'événement tel qu'il sera, à partir d'un formulaire encore incomplet. */
 function draftFrom(form: HTMLFormElement): CampusEvent {
   const data = new FormData(form);
   const text = (name: string) => String(data.get(name) ?? '').trim();
@@ -128,9 +136,9 @@ function draftFrom(form: HTMLFormElement): CampusEvent {
   return {
     id: 'brouillon',
     title: text('title') || 'Le titre de votre événement',
-    description: text('description'),
+    description: text('description') || 'Votre texte s’affichera ici.',
     category: text('category') as EventCategory,
-    location: text('location') || 'La salle',
+    location: text('location') || 'le lieu',
     startsAt: at(text('from')),
     endsAt: at(text('to')),
     capacity: Number(data.get('capacity')),
@@ -154,98 +162,80 @@ export function NewEvent() {
     });
   };
   return (
-    <>
-      <PageHead title="Annoncer un événement" />
+    <div className="wrap">
+      <Link className="backlink" to="/events">
+        <ArrowLeft size={18} aria-hidden="true" />
+        Agenda
+      </Link>
+      <PageTitle title="Proposer un événement" />
       <div className="compose">
-      <form
-        ref={form}
-        className="sheet form"
-        onSubmit={onSubmit}
-        onInput={(event) => setDraft(draftFrom(event.currentTarget))}
-      >
-        <Field label="Titre">
-          {(field) => <input {...field} className="input" name="title" required minLength={3} maxLength={80} />}
-        </Field>
-        <Field label="Ce qui s’y passe">
-          {(field) => (
-            <textarea
-              {...field}
-              className="input input--area"
-              name="description"
-              required
-              minLength={10}
-              maxLength={2000}
-            />
-          )}
-        </Field>
-        <div className="form__pair">
-          <Field label="Type">
+        <form
+          ref={form}
+          className="form"
+          onSubmit={onSubmit}
+          onInput={(event) => setDraft(draftFrom(event.currentTarget))}
+        >
+          <Field label="Titre">
+            {(field) => <input {...field} name="title" required minLength={3} maxLength={80} />}
+          </Field>
+          <Field label="Description">
+            {(field) => <textarea {...field} name="description" required minLength={10} maxLength={2000} rows={6} />}
+          </Field>
+          <div className="form__pair">
+            <Field label="Type">
+              {(field) => (
+                <select {...field} name="category" defaultValue="Atelier">
+                  {EVENT_CATEGORIES.map((category) => (
+                    <option key={category}>{category}</option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field label="Lieu">
+              {(field) => <input {...field} name="location" required minLength={2} maxLength={80} />}
+            </Field>
+          </div>
+          <div className="form__pair form__pair--3">
+            <Field label="Date">
+              {(field) => <input {...field} type="date" name="date" required min={today()} />}
+            </Field>
+            <Field label="Début">
+              {(field) => <input {...field} type="time" name="from" required defaultValue="18:00" />}
+            </Field>
+            <Field label="Fin">
+              {(field) => <input {...field} type="time" name="to" required defaultValue="20:00" />}
+            </Field>
+          </div>
+          <Field label="Nombre de places">
             {(field) => (
-              <select {...field} className="input" name="category" defaultValue="Atelier">
-                {EVENT_CATEGORIES.map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-              </select>
+              <input
+                {...field}
+                className="form__short"
+                type="number"
+                name="capacity"
+                required
+                min={1}
+                max={500}
+                defaultValue={20}
+              />
             )}
           </Field>
-          <Field label="Salle ou lieu">
-            {(field) => <input {...field} className="input mono" name="location" required minLength={2} maxLength={80} />}
-          </Field>
-        </div>
-        <div className="form__pair">
-          <Field label="Date">
-            {(field) => <input {...field} className="input mono" type="date" name="date" required min={today()} />}
-          </Field>
-          <Field label="Début">
-            {(field) => (
-              <input {...field} className="input mono" type="time" name="from" required defaultValue="18:00" />
-            )}
-          </Field>
-          <Field label="Fin">
-            {(field) => <input {...field} className="input mono" type="time" name="to" required defaultValue="20:00" />}
-          </Field>
-        </div>
-        <Field label="Places">
-          {(field) => (
-            <input
-              {...field}
-              className="input"
-              type="number"
-              name="capacity"
-              required
-              min={1}
-              max={500}
-              defaultValue={20}
-            />
-          )}
-        </Field>
-        <FormError error={create.error} />
-        <div className="row">
-          <button type="submit" className="btn" disabled={create.isPending}>
-            Accrocher l’affiche
-          </button>
-          <button type="button" className="link" onClick={() => navigate(-1)}>
-            Annuler
-          </button>
-        </div>
-      </form>
-      {draft && (
-        <div className="compose__preview" aria-hidden="true">
-          <Poster
-            id="brouillon"
-            className="event event--tall"
-            paper={eventPaper(draft)}
-            fixing="pin"
-            strip={<TabsPreview label="je viens" slots={draft.capacity} />}
-          >
-            <EventFace event={draft} heading="p" />
-            <div className="event__more">
-              <p className="poster__text">{draft.description || 'Votre texte s’affichera ici.'}</p>
-            </div>
-          </Poster>
-        </div>
-      )}
+          <FormError error={create.error} />
+          <div className="form__end">
+            <button type="submit" className="button" disabled={create.isPending}>
+              Publier l’événement
+            </button>
+            <button type="button" className="textbutton" onClick={() => navigate(-1)}>
+              Annuler
+            </button>
+          </div>
+        </form>
+        {draft && (
+          <Preview>
+            <EventRow event={draft} isDraft />
+          </Preview>
+        )}
       </div>
-    </>
+    </div>
   );
 }

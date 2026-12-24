@@ -14,7 +14,7 @@ const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.
 /** Au plus deux mois de semaines : un événement lointain reste dans la liste. */
 const MAX_WEEKS = 9;
 
-/** Le calendrier punaisé à côté des affiches : chaque jour occupé mène à son événement. */
+/** Les semaines à venir : chaque jour occupé mène à son événement. */
 export function Calendar({ events, now = new Date() }: { events: CampusEvent[]; now?: Date }) {
   const start = mondayOf(now);
   const last = events.at(-1);
@@ -35,11 +35,11 @@ export function Calendar({ events, now = new Date() }: { events: CampusEvent[]; 
         {days.map((day) => {
           const here = events.filter((event) => new Date(event.startsAt).toDateString() === day.toDateString());
           const isToday = day.toDateString() === today;
-          const className = `calendar__day ${day < addDays(now, 0) ? 'calendar__day--past' : ''} ${isToday ? 'calendar__day--today' : ''} ${day.getMonth() % 2 ? 'calendar__day--odd' : ''}`;
+          const className = `calendar__day${day < addDays(now, 0) ? ' calendar__day--past' : ''}${isToday ? ' calendar__day--today' : ''}`;
           return here.length > 0 ? (
             <a
               key={day.getTime()}
-              className={`${className} calendar__day--busy ${here.some((event) => event.isRegistered) ? 'calendar__day--mine' : ''}`}
+              className={`${className} calendar__day--busy${here.some((event) => event.isRegistered) ? ' calendar__day--mine' : ''}`}
               href={`#${here[0].id}`}
               aria-label={`${longDate(here[0].startsAt)} : ${here.map((event) => event.title).join(', ')}`}
             >

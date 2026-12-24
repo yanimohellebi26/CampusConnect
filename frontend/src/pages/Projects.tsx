@@ -1,35 +1,25 @@
-import { Link, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useProjects } from '../campus/queries';
 import { PROJECT_CATEGORIES, type Project } from '../campus/types';
 import { plural } from '../lib/format';
 import { matchesSearch } from '../lib/search';
+import { useUrlFilters } from '../lib/urlFilters';
+import { Choices, FilterForm, SearchBox, SelectFilter } from '../ui/Filter';
 import { ProjectRow } from '../ui/ProjectRow';
 import { Notice, QueryState, usePageTitle } from '../ui/parts';
 
 const SORTS = { recents: 'Plus récents', places: 'Plus de places' } as const;
 
-/** Les filtres vivent dans l'adresse : le bouton Retour et un lien partagé les retrouvent. */
 function useFilters() {
-  const [params, setParams] = useSearchParams();
-  const set = (name: string, value: string | null) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (value) next.set(name, value);
-        else next.delete(name);
-        return next;
-      },
-      { replace: true, preventScrollReset: true },
-    );
+  const { get, set, clear } = useUrlFilters();
   return {
-    search: params.get('q') ?? '',
-    category: params.get('type') ?? '',
-    technology: params.get('techno') ?? '',
-    onlyOpen: params.has('places'),
-    sort: params.get('tri') === 'places' ? ('places' as const) : ('recents' as const),
+    search: get('q'),
+    category: get('type'),
+    technology: get('techno'),
+    onlyOpen: get('places') !== '',
+    sort: get('tri') === 'places' ? ('places' as const) : ('recents' as const),
     set,
-    clear: () => setParams({}, { replace: true, preventScrollReset: true }),
+    clear,
   };
 }
 
@@ -47,34 +37,22 @@ function FilterPanel({ filters, projects }: { filters: Filters; projects: Projec
     a.localeCompare(b, 'fr'),
   );
   return (
-    <form className="filter" role="search" onSubmit={(event) => event.preventDefault()}>
-      <div className="filter__search">
-        <Search size={18} aria-hidden="true" />
-        <input
-          type="search"
-          aria-label="Rechercher un projet"
-          placeholder="Titre, techno, nom"
-          value={filters.search}
-          onChange={(event) => filters.set('q', event.target.value)}
-        />
-      </div>
-      <fieldset className="filter__types">
-        <legend>Domaine</legend>
-        {['', ...PROJECT_CATEGORIES].map((category) => (
-          <label key={category}>
-            <input
-              type="radio"
-              name="type"
-              checked={filters.category === category}
-              onChange={() => filters.set('type', category)}
-            />
-            <span>{category || 'Tous'}</span>
-            <span className="filter__count" aria-hidden="true">
-              {category ? pool.filter((project) => project.category === category).length : pool.length}
-            </span>
-          </label>
-        ))}
-      </fieldset>
+    <FilterForm>
+      <SearchBox
+        label="Rechercher un projet"
+        placeholder="Titre, techno, nom"
+        value={filters.search}
+        onChange={(value) => filters.set('q', value)}
+      />
+      <Choices
+        legend="Domaine"
+        name="type"
+        all="Tous"
+        options={PROJECT_CATEGORIES}
+        value={filters.category}
+        onChange={(value) => filters.set('type', value)}
+        count={(category) => pool.filter((project) => !category || project.category === category).length}
+      />
       <label className="filter__check">
         <input
           type="checkbox"
@@ -83,16 +61,14 @@ function FilterPanel({ filters, projects }: { filters: Filters; projects: Projec
         />
         <span>Avec des places</span>
       </label>
-      <label className="filter__select">
-        <span>Techno</span>
-        <select value={filters.technology} onChange={(event) => filters.set('techno', event.target.value)}>
-          <option value="">Toutes les technos</option>
-          {technologies.map((technology) => (
-            <option key={technology}>{technology}</option>
-          ))}
-        </select>
-      </label>
-    </form>
+      <SelectFilter
+        label="Techno"
+        all="Toutes les technos"
+        options={technologies}
+        value={filters.technology}
+        onChange={(value) => filters.set('techno', value)}
+      />
+    </FilterForm>
   );
 }
 
@@ -131,11 +107,14 @@ function Results({ filters, projects }: { filters: Filters; projects: Project[] 
         </label>
       </div>
       {shown.length > 0 ? (
-        <ul className="projects">
-          {shown.map((project) => (
-            <ProjectRow key={project.id} project={project} />
-          ))}
-        </ul>
+        <>
+          <h2 className="sr-only">Résultats</h2>
+          <ul className="projects">
+            {shown.map((project) => (
+              <ProjectRow key={project.id} project={project} />
+            ))}
+          </ul>
+        </>
       ) : (
         <Notice title="Aucun projet ne correspond">
           <p>Essayez un autre mot, ou enlevez un filtre.</p>

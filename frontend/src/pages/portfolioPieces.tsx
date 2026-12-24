@@ -1,3 +1,4 @@
+import { Address } from '../ui/parts';
 import { DEMO_PORTFOLIO } from '../data/demoPortfolio';
 import { contactLinks, webUrl } from '../lib/portfolio';
 import type { PortfolioData } from '../types/portfolio';
@@ -5,22 +6,6 @@ import type { PortfolioData } from '../types/portfolio';
 /** Les rubriques communes aux cinq styles : même texte, même balisage. Chaque style les place et les habille. */
 
 export { DEMO_PORTFOLIO };
-
-/** Si l'adresse est trop longue, elle se coupe après l'arobase. */
-function Address({ value }: { value: string }) {
-  const [name, ...domain] = value.split('@');
-  return (
-    <>
-      {name}
-      {domain.length > 0 && (
-        <>
-          @<wbr />
-          {domain.join('@')}
-        </>
-      )}
-    </>
-  );
-}
 
 export function Links({ data }: { data: PortfolioData }) {
   return (

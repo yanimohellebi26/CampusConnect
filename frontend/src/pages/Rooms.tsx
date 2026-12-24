@@ -1,13 +1,12 @@
 import { useEffect, useRef, type FormEvent } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router-dom';
-import { SendHorizontal } from 'lucide-react';
 import { useAction, useMessages, useRooms } from '../campus/queries';
 import { useSession } from '../campus/session';
 import type { Message, Room } from '../campus/types';
 import { longDate, since, time } from '../lib/format';
 import { Avatar } from '../ui/Avatar';
 import { MentionCard, MessageBody, useMentions, type Mention } from '../ui/MessageBody';
-import { FormError, Loaded, PageHead } from '../ui/parts';
+import { FormError, QueryState, usePageTitle } from '../ui/parts';
 
 const sameDay = (a: Message, b: Message) => new Date(a.createdAt).toDateString() === new Date(b.createdAt).toDateString();
 const QUARTER_HOUR = 900_000;
@@ -37,12 +36,12 @@ function Thread({ messages }: { messages: Message[] }) {
           <div key={message.id} className={isFollowing ? 'turn turn--next' : 'turn'}>
             {(!previous || !sameDay(previous, message)) && <p className="turn__day">{dayName(message.createdAt)}</p>}
             <article className={isMine ? 'message message--mine' : 'message'}>
-              <span className="message__face">{!isFollowing && <Avatar person={message.author} size={42} />}</span>
+              <span className="message__face">{!isFollowing && <Avatar person={message.author} size={36} />}</span>
               <div className="message__body">
                 {!isFollowing && (
                   <p className="message__head">
                     <span className="message__name">{isMine ? 'Vous' : message.author.name}</span>
-                    <span className="muted small">{time(message.createdAt)}</span>
+                    <span className="message__time">{time(message.createdAt)}</span>
                   </p>
                 )}
                 <MessageBody message={message} mentions={mentionsIn(message.content)} />
@@ -55,7 +54,7 @@ function Thread({ messages }: { messages: Message[] }) {
   );
 }
 
-/** Qui a parlé ici, et de quelles affiches. Tiré des messages, rien de plus. */
+/** Qui a parlé ici, et de quelles fiches. Tiré des messages, rien de plus. */
 function Around({ messages }: { messages: Message[] }) {
   const mentionsIn = useMentions();
   const people = [...new Map(messages.map(({ author }) => [author.id, author])).values()];
@@ -65,18 +64,18 @@ function Around({ messages }: { messages: Message[] }) {
   if (people.length === 0) return null;
   return (
     <aside className="around" aria-label="Autour de ce salon">
-      <h3 className="mid">Ils en parlent</h3>
+      <h3>Dans la discussion</h3>
       <ul className="around__people">
         {people.map((person) => (
-          <li key={person.id} className="byline">
-            <Avatar person={person} size={34} />
+          <li key={person.id} className="around__person">
+            <Avatar person={person} size={28} />
             {person.name}
           </li>
         ))}
       </ul>
       {mentions.length > 0 && (
         <>
-          <h3 className="mid">Affiches citées</h3>
+          <h3>Fiches citées</h3>
           {mentions.map((mention) => (
             <MentionCard key={mention.href} mention={mention} />
           ))}
@@ -107,24 +106,23 @@ function Talk({ room }: { room: Room }) {
     <>
       <section className="talk" aria-label={`Salon ${room.name}`}>
         <header className="talk__head">
-          <h2 className="mid">{room.name}</h2>
-          <p className="muted">{room.description}</p>
+          <h2>{room.name}</h2>
+          <p className="quiet">{room.description}</p>
         </header>
         <div className="talk__log" ref={log} tabIndex={0} role="log" aria-label="Messages">
-          <Loaded query={messages}>
+          <QueryState query={messages}>
             {(all) =>
               all.length === 0 ? (
-                <p className="muted">Personne n’a encore écrit ici. Posez la première question.</p>
+                <p className="quiet">Personne n’a encore écrit ici. Posez la première question.</p>
               ) : (
                 <Thread messages={all} />
               )
             }
-          </Loaded>
+          </QueryState>
           <FormError error={send.error} />
         </div>
         <form className="talk__form" onSubmit={onSubmit}>
           <input
-            className="input"
             name="content"
             aria-label={`Message dans ${room.name}`}
             placeholder="Votre message"
@@ -132,9 +130,8 @@ function Talk({ room }: { room: Room }) {
             maxLength={2000}
             autoComplete="off"
           />
-          <button type="submit" className="btn" disabled={send.isPending}>
-            <SendHorizontal size={18} aria-hidden="true" />
-            <span className="talk__send">Envoyer</span>
+          <button type="submit" className="button" disabled={send.isPending}>
+            Envoyer
           </button>
         </form>
       </section>
@@ -148,6 +145,7 @@ export function Rooms() {
   const rooms = useRooms();
   const list = useRef<HTMLElement>(null);
   const isLoaded = rooms.data !== undefined;
+  usePageTitle('Salons');
 
   // Sur téléphone la liste défile de côté : on garde le salon ouvert en vue.
   useEffect(() => {
@@ -156,9 +154,9 @@ export function Rooms() {
   }, [roomId, isLoaded]);
 
   return (
-    <>
-      <PageHead title="Salons" />
-      <Loaded query={rooms}>
+    <div className="wrap wrap--rooms">
+      <h1 className="sr-only">Salons</h1>
+      <QueryState query={rooms}>
         {(all) => {
           const room = all.find((candidate) => candidate.id === roomId);
           if (!room) return <Navigate to={`/chat/${(all.find(({ id }) => id === 'entraide') ?? all[0]).id}`} replace />;
@@ -168,7 +166,7 @@ export function Rooms() {
                 {all.map(({ id, name, description }) => (
                   <NavLink key={id} to={`/chat/${id}`} className="rooms__link">
                     <span className="rooms__name">{name}</span>
-                    <span className="rooms__about small">{description}</span>
+                    <span className="rooms__about">{description}</span>
                   </NavLink>
                 ))}
               </nav>
@@ -176,7 +174,7 @@ export function Rooms() {
             </div>
           );
         }}
-      </Loaded>
-    </>
+      </QueryState>
+    </div>
   );
 }

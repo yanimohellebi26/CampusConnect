@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import { demoOffers, demoResources } from '../campus/demo';
 import { useEvents, useProjects } from '../campus/queries';
 import type { Message } from '../campus/types';
+import { eventPoster, offerPhoto, projectPhoto } from '../campus/visuals';
 import { longDate, of } from '../lib/format';
-import { Art } from './art/Art';
-import { CourseDiagram } from './art/courses';
 
-/** Adresse d'une affiche écrite dans un message : « /projects/velobus », « /events#atelier-git ». */
-const POSTER_PATH = /\/(projects\/|events#|resources#|annonces#)([\w-]+)/g;
+/** Adresse d'une fiche écrite dans un message : « /projects/velobus », « /events#atelier-git ». */
+const CARD_PATH = /\/(projects\/|events#|resources#|annonces#)([\w-]+)/g;
 const CODE = /`([^`\n]+)`/g;
 
 export interface Mention {
@@ -19,7 +18,7 @@ export interface Mention {
   detail: string;
 }
 
-/** Retrouve les affiches citées dans des messages. Une adresse inconnue est laissée en texte. */
+/** Retrouve les fiches citées dans des messages. Une adresse inconnue est laissée en texte. */
 export function useMentions(): (content: string) => Mention[] {
   const projects = useProjects().data ?? [];
   const events = useEvents().data ?? [];
@@ -40,28 +39,29 @@ export function useMentions(): (content: string) => Mention[] {
     return offer && { title: offer.title, detail: `${offer.company}, ${offer.city}` };
   };
   return (content) =>
-    [...content.matchAll(POSTER_PATH)].flatMap(([href, kind, id]) => {
+    [...content.matchAll(CARD_PATH)].flatMap(([href, kind, id]) => {
       const found = find(kind, id);
       return found ? [{ kind, id, href, ...found }] : [];
     });
 }
 
+const photoOf = ({ kind, id }: Mention) =>
+  kind === 'projects/' ? projectPhoto(id) : kind === 'events#' ? eventPoster(id) : offerPhoto(id);
+
 export function MentionCard({ mention }: { mention: Mention }) {
+  const photo = photoOf(mention);
   return (
     <Link className="mention" to={mention.href}>
-      <span className="mention__thumb" aria-hidden="true">
-        {mention.kind === 'resources#' ? <CourseDiagram id={mention.id} /> : <Art id={mention.id} />}
-      </span>
+      {photo && <img src={photo.src} alt="" width={56} height={56} loading="lazy" />}
       <span>
         <span className="mention__title">{mention.title}</span>
-        <br />
-        <span className="small muted">{mention.detail}</span>
+        <span className="mention__detail">{mention.detail}</span>
       </span>
     </Link>
   );
 }
 
-/** Texte d'un message : le code entre accents graves, et les affiches citées en vignettes sous le texte. */
+/** Texte d'un message : le code entre accents graves, et les fiches citées sous le texte. */
 export function MessageBody({ message, mentions }: { message: Message; mentions: Mention[] }) {
   const text = mentions.reduce((rest, { href }) => rest.replace(href, ''), message.content).trim();
   const parts = text.split(CODE);

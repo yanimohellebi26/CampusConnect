@@ -1,5 +1,12 @@
 # Campus Connect
 
+> **In English.** A web app for university students: find a team for a project, see what is on this week, look for an internship, reread course notes.<br>
+> **Try it:** [campusconnect-tawny-six.vercel.app](https://campusconnect-tawny-six.vercel.app), button "Explorer en visiteur". No sign-up; the interface is in French.<br>
+> **How it is built:** React 18 and TypeScript, a NestJS 11 API with Prisma on PostgreSQL. One data interface serves both visitors (browser storage) and accounts (API).<br>
+> **Search:** Gemini calls search tools, then the server drops any item those tools did not return. Without the model, a keyword search takes over and the page says so.<br>
+> **Measured:** on 15 held-out requests, the first result was right 10/12 and 12/12 times in two runs, against 10/12 for keyword search, and off-topic requests were refused 3/3 against 2/3.<br>
+> **Limits:** a small test set, invented people and companies, no e-mail verification, no real-time messages.
+
 [![CI](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml)
 
 **Démo en ligne : [campusconnect-tawny-six.vercel.app](https://campusconnect-tawny-six.vercel.app)**, bouton « Explorer en visiteur », sans inscription.
@@ -8,9 +15,17 @@ Un site pour les étudiants d'un campus : trouver une équipe pour un projet, vo
 
 ![Accueil : une photo d'amphi, les affiches des prochains événements, puis les projets et les stages](docs/images/accueil.webp)
 
-| Projets et filtres | Fiche d'un projet, sur téléphone |
+| Projets | Agenda |
 |---|---|
-| ![Liste des projets avec les filtres par domaine, techno et places](docs/images/projets.webp) | ![Fiche du robot : photo, places restantes et bouton Postuler](docs/images/projet-mobile.webp) |
+| ![Liste des projets avec les filtres par domaine, techno et places](docs/images/projets.webp) | ![Agenda : filtres, calendrier et événements à venir](docs/images/agenda.webp) |
+| **Stages et alternances** | **Salons** |
+| ![Offres de stage avec les filtres par contrat et par ville](docs/images/stages.webp) | ![Un salon de discussion, avec un projet cité dans un message](docs/images/salons.webp) |
+
+Sur téléphone :
+
+| Fiche d'un projet | Agenda | Portfolio |
+|---|---|---|
+| ![Fiche du robot : photo, places restantes et bouton Postuler](docs/images/projet-mobile.webp) | ![Agenda sur téléphone](docs/images/agenda-mobile.webp) | ![Un portfolio avec le thème Coloré](docs/images/portfolio-mobile.webp) |
 
 *Captures du 24/12/2026, en mode visiteur. Personnes, entreprises et projets sont inventés ; les dates se calculent à partir du jour de la visite.*
 
@@ -52,7 +67,7 @@ Les pages ne connaissent qu'une interface, `CampusSource`. Elle a deux réalisat
 ```
 frontend/
 ├── src/campus/     données : types, source visiteur, source API, session, catalogue
-├── src/ui/         lignes de projet, affiches, en-tête, recherche ; les écrans pas encore refaits gardent l'ancien style
+├── src/ui/         en-tête, filtres, lignes de projet et d'événement, recherche, attente et erreurs
 ├── src/pages/      écrans et thèmes de portfolio
 ├── server/         assistant : outils du modèle, limites, repli
 ├── api/            fonctions Vercel
@@ -120,7 +135,7 @@ npm run eval -- --controle          # le jeu de contrôle
 ```
 
 - **API, 22 tests** : deux comptes, de l'inscription à la candidature acceptée ; un tiers reçoit 403 ; la dernière place n'est jamais donnée deux fois.
-- **Interface, 40 tests** : le parcours visiteur complet n'envoie aucune requête ; inscriptions, filtres, états vides, ouverture d'un compte, session expirée ; l'assistant avec un modèle simulé qui invente des identifiants, dépasse la limite ou ne répond pas ; les cinq thèmes.
+- **Interface, 42 tests** : le parcours visiteur complet n'envoie aucune requête ; inscriptions, filtres, états vides, ouverture d'un compte, session expirée ; l'assistant avec un modèle simulé qui invente des identifiants, dépasse la limite ou ne répond pas ; les cinq thèmes.
 
 La [CI](.github/workflows/ci.yml) rejoue ces tests à chaque push, avec PostgreSQL, puis cherche des secrets dans tout l'historique avec gitleaks.
 
@@ -134,4 +149,4 @@ Le [wiki produit](docs/wiki/index.md) et la [spécification](docs/full-spec.md) 
 
 ## Licence
 
-[MIT](LICENSE). Polices Schibsted Grotesk, Archivo et Playwrite France (licence OFL) ; icônes [Lucide](https://lucide.dev) (ISC) ; photos, affiches et images de projets : auteurs et licences dans [`frontend/src/data/credits.json`](frontend/src/data/credits.json) et sur la page `/credits`.
+[MIT](LICENSE). Polices Schibsted Grotesk et Archivo (licence OFL) ; icônes [Lucide](https://lucide.dev) (ISC) ; photos, affiches et images de projets : auteurs et licences dans [`frontend/src/data/credits.json`](frontend/src/data/credits.json) et sur la page `/credits`.

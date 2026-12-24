@@ -52,7 +52,7 @@ export const DEMO_PORTFOLIO: PortfolioData = {
     },
   ],
   education: [
-    { degree: 'Master informatique, première année', school: 'Université fictive du Panneau', period: 'Depuis 2026' },
-    { degree: 'Licence informatique', school: 'Université fictive du Panneau', period: '2023 à 2026' },
+    { degree: 'Master informatique, première année', school: 'Université fictive', period: 'Depuis 2026' },
+    { degree: 'Licence informatique', school: 'Université fictive', period: '2023 à 2026' },
   ],
 };

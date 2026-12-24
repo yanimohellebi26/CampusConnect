@@ -15,10 +15,8 @@ npm run eval        # évalue l'assistant (demande la clé Gemini dans ../.env)
 
 ## Repères
 
-- `src/styles/` : `base.css` (couleurs, coque, contrôles), `posters.css` (papiers, affiches, languettes), `pages.css` (une composition par rubrique), `portfolio.css` (les cinq styles de portfolio, réglés sur la largeur de leur boîte).
-- `src/ui/art/` : les illustrations des affiches, dessinées en SVG pour ce projet. Un projet ou un événement sans dessin reçoit une composition de formes tirée de son identifiant.
-- `src/assets/` : la feutrine et le grain du papier, calculés par `outils/textures.py`. Aucune image extérieure.
-- `src/ui/TearStrip.tsx` : les languettes. Un seul bouton pour toute la bande, une languette par place restante ; les souches sont les places déjà prises.
-- `src/ui/flight.ts` : la languette arrachée vole jusqu'à la pochette de la barre du haut. Rien ne bouge si le système demande moins d'animations.
-- `src/ui/Wall.tsx` : répartit les affiches sur des colonnes inégales ; une seule colonne sur téléphone.
+- `src/styles/site.css` : couleurs des deux thèmes, commandes et écrans. `portfolio.css` : les cinq styles de portfolio, réglés sur la largeur de leur boîte ; chargé seulement sur ces pages.
+- `src/ui/Filter.tsx` et `src/lib/urlFilters.ts` : la colonne de filtres des projets, de l'agenda, des stages et des fiches. Les filtres sont dans l'adresse.
+- `src/ui/parts.tsx` : attente, panne, liste vide, champs de formulaire.
+- `src/assets/` : photos sous licence libre et affiches des événements inventés. Auteurs et licences dans `src/data/credits.json`, affichés sur `/credits`.
 - `src/campus/types.ts` : `CampusSource`, le contrat commun au mode visiteur et à l'API.

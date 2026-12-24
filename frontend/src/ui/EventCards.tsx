@@ -3,7 +3,7 @@ import type { CampusEvent } from '../campus/types';
 import { eventPoster } from '../campus/visuals';
 import { compactDate, plural, time } from '../lib/format';
 
-function placesLeft(event: CampusEvent): string {
+export function placesLeft(event: CampusEvent): string {
   const left = event.capacity - event.registered;
   if (event.isRegistered) return 'Vous êtes inscrit';
   return left > 0 ? plural(left, 'place restante', 'places restantes') : 'Complet';

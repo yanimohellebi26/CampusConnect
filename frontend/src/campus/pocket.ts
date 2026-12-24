@@ -9,11 +9,11 @@ export interface Pocket {
   joined: CampusEvent[];
   applied: Project[];
   offers: Offer[];
-  /** Nombre de languettes prises : inscriptions, candidatures, annonces gardées. */
+  /** Inscriptions, candidatures et offres gardées. */
   taken: number;
 }
 
-/** Ce que la personne a pris au panneau, et ce qui l'attend. */
+/** Ce que la personne suit, et ce qui l'attend. */
 export function usePocket(): Pocket {
   const projects = useProjects().data ?? [];
   const events = useEvents().data ?? [];

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useProjects } from '../campus/queries';
 import { useSession } from '../campus/session';
 import type { Me, Project } from '../campus/types';
 import { DEMO_PORTFOLIO } from '../data/demoPortfolio';
 import type { PortfolioData, PortfolioEducation, PortfolioExperience, PortfolioProject } from '../types/portfolio';
-import { Field, Loaded, PageHead } from '../ui/parts';
-import { ThemeThumb } from '../ui/ThemeThumb';
-import { useIsWide } from '../ui/Wall';
+import { useIsWide } from '../lib/useIsWide';
+import { Field, PageTitle, QueryState } from '../ui/parts';
 import { PORTFOLIO_THEMES } from './portfolioThemes';
 
 type PersonalInfo = PortfolioData['personalInfo'];
@@ -60,14 +61,13 @@ function TextInput({
         long ? (
           <textarea
             {...field}
-            className="input input--area"
+            rows={4}
             value={value}
             onChange={(event) => onChange(event.target.value)}
           />
         ) : (
           <input
             {...field}
-            className="input"
             type={type}
             value={value}
             onChange={(event) => onChange(event.target.value)}
@@ -113,23 +113,23 @@ function Section<T>({
   items: T[];
   blank: () => T;
   onChange: (items: T[]) => void;
-  children: (item: T, update: (change: Partial<T>) => void) => React.ReactNode;
+  children: (item: T, update: (change: Partial<T>) => void) => ReactNode;
 }) {
   return (
-    <section className="sheet">
-      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
-        <h2 className="mid">{title}</h2>
-        <button type="button" className="link" onClick={() => onChange([...items, blank()])}>
+    <section className="studio__part">
+      <div className="studio__head">
+        <h2>{title}</h2>
+        <button type="button" className="textbutton" onClick={() => onChange([...items, blank()])}>
           Ajouter
         </button>
       </div>
-      {items.length === 0 && <p className="muted">Rien ici : la rubrique n’apparaîtra pas dans la page.</p>}
+      {items.length === 0 && <p className="quiet">Vide : la rubrique n’apparaîtra pas dans la page.</p>}
       {items.map((item, index) => (
-        <div key={(item as { id?: string }).id ?? index} className="group">
+        <div key={(item as { id?: string }).id ?? index} className="studio__item">
           {children(item, (change) => onChange(items.map((other, i) => (i === index ? { ...other, ...change } : other))))}
           <button
             type="button"
-            className="link link--alert"
+            className="textbutton textbutton--alert"
             onClick={() => onChange(items.filter((_, i) => i !== index))}
           >
             Retirer
@@ -186,7 +186,6 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
     <div className="styles" role="group" aria-label="Style de la page">
       {PORTFOLIO_THEMES.map(({ id, name }) => (
         <button key={id} type="button" className="style" aria-pressed={id === themeId} onClick={() => setThemeId(id)}>
-          <ThemeThumb id={id} />
           {name}
         </button>
       ))}
@@ -199,25 +198,30 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
   );
 
   return (
-    <>
-      <PageHead title="Votre portfolio" intro="Remplissez, choisissez un style, regardez. Rien n’est publié.">
-        <div className="row">
-          <button type="button" className="btn" onClick={() => setIsPreview(!isPreview)}>
-            {isPreview ? 'Reprendre l’écriture' : 'Voir la page'}
-          </button>
-          <button type="button" className="link" onClick={() => download(data)}>
+    <div className="wrap">
+      <Link className="backlink" to="/profile">
+        <ArrowLeft size={18} aria-hidden="true" />
+        Profil
+      </Link>
+      <PageTitle title="Votre portfolio">
+        <div className="studio__tools">
+          <button type="button" className="textbutton" onClick={() => download(data)}>
             Télécharger les données
           </button>
+          <button type="button" className="button" onClick={() => setIsPreview(!isPreview)}>
+            {isPreview ? 'Reprendre l’écriture' : 'Voir la page'}
+          </button>
         </div>
-      </PageHead>
+      </PageTitle>
+      <p className="quiet studio__intro">Rien n’est publié : la page reste dans votre navigateur.</p>
       {(isPreview || !isWide) && <div className="studio__styles">{styles}</div>}
       {isPreview ? (
         page
       ) : (
         <div className="studio">
           <div>
-            <section className="sheet form">
-              <h2 className="mid">Vous</h2>
+            <section className="studio__part form">
+              <h2>Vous</h2>
               <TextInput label="Nom complet" value={info.name} onChange={(name) => setInfo({ name })} />
               <TextInput label="Ce que vous faites" value={info.title} onChange={(title) => setInfo({ title })} />
               <TextInput label="Présentation" long value={info.bio} onChange={(bio) => setInfo({ bio })} />
@@ -304,16 +308,18 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
 export function PortfolioGenerator() {
   const { me, mode } = useSession();
   const projects = useProjects();
-  return (
-    <Loaded query={projects}>
-      {(all) => <PortfolioEditor initial={startingData(me, all, mode === 'member')} />}
-    </Loaded>
-  );
+  return projects.data ? (
+      <PortfolioEditor initial={startingData(me, projects.data, mode === 'member')} />
+    ) : (
+      <div className="wrap">
+        <QueryState query={projects}>{() => null}</QueryState>
+      </div>
+    );
 }

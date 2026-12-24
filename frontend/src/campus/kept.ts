@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-/** Languettes d'offres gardées de côté : elles restent dans ce navigateur, dans les deux modes. */
+/** Offres gardées de côté : elles restent dans ce navigateur, dans les deux modes. */
 export const useKeptOffers = create<{ ids: string[]; toggle: (id: string) => void }>()(
   persist(
     (set) => ({
