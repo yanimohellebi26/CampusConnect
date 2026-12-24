@@ -22,7 +22,7 @@ export const DEMO_PORTFOLIO: PortfolioData = {
       title: 'Donjon de la BU',
       category: 'Jeu vidéo',
       description:
-        'La bibliothèque a fermé, les rayonnages bougent la nuit. Douze salles jouables, écrites à deux : je fais le code et les niveaux.',
+        'La bibliothèque a fermé, les rayonnages bougent la nuit. Douze salles jouables, écrites à deux : je fais le code et les niveaux.',
       technologies: ['Godot', 'C#'],
     },
     {
@@ -48,7 +48,7 @@ export const DEMO_PORTFOLIO: PortfolioData = {
       role: 'Tutrice en algorithmique',
       company: 'Département informatique',
       period: '2025 et 2026',
-      description: 'Deux heures par semaine avec des L1 : les boucles, puis la récursivité.',
+      description: 'Deux heures par semaine avec des L1 : les boucles, puis la récursivité.',
     },
   ],
   education: [

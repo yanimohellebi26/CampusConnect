@@ -1,0 +1,592 @@
+/* ---------- Papiers ---------- */
+
+.paper--white {
+  --sheet: var(--white);
+}
+.paper--yellow {
+  --sheet: var(--yellow);
+}
+.paper--salmon {
+  --sheet: var(--salmon);
+}
+.paper--mint {
+  --sheet: var(--mint);
+}
+.paper--red {
+  --sheet: var(--red);
+  --on-sheet: #fff;
+}
+.paper--night {
+  --sheet: var(--night);
+  --on-sheet: #fdf3d6;
+}
+[class*='paper--'] {
+  color: var(--on-sheet, var(--ink));
+}
+
+/* ---------- Le mur ---------- */
+
+.wall {
+  display: grid;
+  gap: 40px 34px;
+  align-items: start;
+}
+.wall__col {
+  display: grid;
+  gap: 44px;
+  min-width: 0;
+}
+
+.poster {
+  --pad: clamp(20px, 7cqi, 34px);
+  position: relative;
+  min-width: 0;
+  container-type: inline-size;
+  rotate: var(--tilt, 0deg);
+  filter: drop-shadow(0 2px 2px rgb(4 14 32 / 0.4)) drop-shadow(0 9px 14px rgb(4 14 32 / 0.22));
+  scroll-margin-top: 90px;
+  transition: rotate 220ms ease-in;
+}
+.poster:hover {
+  rotate: calc(var(--tilt, 0deg) * 0.2);
+}
+.poster__sheet {
+  --pad: clamp(20px, 7cqi, 34px);
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: var(--pad);
+  background: var(--sheet) url('../assets/papier.webp') 0 0 / 300px;
+  background-blend-mode: multiply;
+}
+/* Un pli presque effacé : ces affiches ont voyagé dans un sac. */
+.poster__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 7px), rgb(10 20 40 / 0.035) 50%, rgb(255 255 255 / 0.09) calc(50% + 1px), transparent calc(50% + 9px)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 30%, transparent 80%, rgb(10 20 40 / 0.05));
+}
+.poster--found {
+  animation: found 1500ms ease-out;
+}
+@keyframes found {
+  0%,
+  45% {
+    scale: 1.025;
+  }
+  15%,
+  60%,
+  100% {
+    scale: 1;
+  }
+}
+.poster--found .poster__sheet,
+.poster--found.course .course__sheet {
+  outline: 4px solid var(--go);
+  outline-offset: 5px;
+}
+
+/* Ce qui tient l'affiche au mur. */
+.fixing {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.fixing--staples {
+  inset: 11px 14px auto;
+  height: 4px;
+  background:
+    linear-gradient(#e7ebf0, #8b95a3) 0 0 / 24px 3px no-repeat,
+    linear-gradient(#e7ebf0, #8b95a3) 100% 0 / 24px 3px no-repeat;
+  filter: drop-shadow(0 1px 0.5px rgb(4 14 32 / 0.7));
+}
+.fixing--pin {
+  top: -9px;
+  left: var(--pin, 50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #ffd9cf 0 12%, #ff7a5c 34%, #b8321c 82%);
+  box-shadow: 3px 6px 5px rgb(4 14 32 / 0.45);
+}
+.fixing--tape {
+  top: -12px;
+  left: calc(var(--pin, 50%) - 46px);
+  width: 92px;
+  height: 27px;
+  rotate: -2.5deg;
+  background: rgb(243 232 196 / 0.78);
+  clip-path: polygon(0 0, 3% 12%, 0 25%, 3% 38%, 0 50%, 3% 63%, 0 75%, 3% 88%, 0 100%, 100% 100%, 97% 88%, 100% 75%, 97% 63%, 100% 50%, 97% 38%, 100% 25%, 97% 12%, 100% 0);
+}
+
+/* ---------- Titres et textes ---------- */
+
+.title {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.title--wide {
+  font-weight: 850;
+  font-stretch: 122%;
+  font-size: clamp(1.4rem, 8.4cqi, 2.9rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.title--narrow {
+  font-weight: 800;
+  font-stretch: 64%;
+  font-size: clamp(2.5rem, 15.5cqi, 5.6rem);
+  line-height: 0.88;
+  letter-spacing: -0.018em;
+}
+.title--light {
+  font-weight: 400;
+  font-stretch: 108%;
+  font-size: clamp(1.5rem, 8.6cqi, 2.7rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.title--hand {
+  font-family: var(--hand);
+  font-size: clamp(1.2rem, 6.6cqi, 2rem);
+  line-height: 1.6;
+}
+.poster__link {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 3px no-repeat;
+  transition: background-size 240ms ease-in;
+}
+.poster__link:hover {
+  background-size: 100% 3px;
+}
+.poster__text {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.poster__tools {
+  font-weight: 680;
+}
+.poster__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 0.93rem;
+}
+.poster :is(.link, .error) {
+  position: relative;
+  z-index: 1;
+}
+
+.art {
+  width: 100%;
+  height: auto;
+}
+/* Le dessin va jusqu'au bord de la feuille. */
+.art--top {
+  width: calc(100% + 2 * var(--pad));
+  max-width: none;
+  margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 4px;
+}
+.art--inner {
+  margin: 4px auto;
+  max-height: 520px;
+}
+/* Affiche ouverte : le texte et les languettes doivent rester à l'écran. */
+.poster--full .art {
+  height: clamp(220px, 40dvh, 380px);
+}
+
+.stamp {
+  justify-self: start;
+  display: inline-block;
+  padding: 5px 13px 4px;
+  border: 3px solid currentColor;
+  border-radius: 5px;
+  color: #b3261a;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.25;
+  rotate: -4deg;
+  margin: 5px 2px;
+}
+.paper--night .stamp {
+  color: #ffb39f;
+}
+:is(.paper--red, .paper--salmon) .stamp {
+  color: inherit;
+}
+.stamp--fresh {
+  animation: stamp 260ms cubic-bezier(0.2, 0.9, 0.3, 1) 380ms both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+
+/* ---------- Les languettes ---------- */
+
+.strip {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 116px;
+  /* Les ciseaux n'ont pas suivi la feuille au millimètre. */
+  margin-top: -1px;
+}
+.strip[aria-disabled='true'] {
+  cursor: default;
+}
+.strip__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 116px;
+  overflow: hidden;
+}
+/* La languette soulevée dépasse un peu ; la rangée en trop, plus bas, reste cachée. */
+@media (hover: hover) {
+  .strip:hover .strip__tabs {
+    overflow: visible;
+    clip-path: inset(0 -40px -30px);
+  }
+}
+.tab {
+  position: relative;
+  flex: 1 0 44px;
+  height: 112px;
+  margin-bottom: 60px;
+  display: grid;
+  place-items: center;
+  color: var(--on-sheet, var(--ink));
+  background: var(--sheet, #fff);
+  border-top: 2px dotted color-mix(in srgb, currentColor 55%, transparent);
+  font-weight: 700;
+  font-size: 0.98rem;
+  transform-origin: 0 0;
+  transition: transform 180ms ease-in-out;
+  user-select: none;
+}
+/* Le coup de ciseaux entre deux languettes, jamais tout à fait droit. */
+.tab:nth-child(3n + 1) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2px) 100%, 2px 99%);
+}
+.tab:nth-child(3n + 2) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1px) 97%, 1px 100%);
+}
+.tab:nth-child(3n) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 99%, 1px 98%);
+}
+.tab__text {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  rotate: 180deg;
+  white-space: nowrap;
+}
+.strip[aria-disabled='false'] .tab {
+  cursor: grab;
+}
+.strip[aria-disabled='false']:active .tab {
+  cursor: grabbing;
+}
+.strip[aria-disabled='false']:hover .tab:hover,
+.strip[aria-disabled='false']:focus-visible .tab:first-child:not(.tab--gone),
+.strip[aria-disabled='false']:focus-visible .tab--gone + .tab:nth-child(2) {
+  transform: rotate(-6deg) translateY(3px);
+}
+.strip[aria-disabled='false'] .tab:hover + .tab {
+  transform: rotate(-1.5deg);
+}
+.tab.tab--gone {
+  height: 15px;
+  /* Garde la hauteur de la rangée : sinon la rangée de trop, cachée, remonte sous l'affiche. */
+  margin-bottom: 157px;
+  transform: none !important;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 91% 70%, 82% 34%, 70% 84%, 58% 48%, 47% 100%, 35% 55%, 24% 82%, 12% 40%, 0 70%);
+}
+.tab--gone .tab__text {
+  display: none;
+}
+.flying {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  transform-origin: 50% 20%;
+  filter: drop-shadow(0 7px 6px rgb(4 14 32 / 0.5));
+}
+.flying .tab {
+  height: 100%;
+  margin: 0;
+  border-top: 0;
+}
+.flying .tab,
+.held {
+  clip-path: polygon(0 5%, 12% 1%, 24% 6%, 35% 2%, 47% 8%, 58% 2%, 70% 6%, 82% 0, 91% 5%, 100% 1%, 98% 100%, 2% 99%);
+}
+.strip--compact,
+.strip--compact .strip__tabs {
+  height: 96px;
+}
+.strip--compact .tab:not(.tab--gone) {
+  height: 92px;
+}
+.strip--compact .strip__tabs {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  padding-right: 26px;
+}
+.strip--compact .tab {
+  flex: none;
+  width: 50px;
+}
+
+/* ---------- Événements ---------- */
+
+.event .poster__sheet {
+  gap: 16px 28px;
+}
+.date {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.date__day {
+  font-weight: 850;
+  font-stretch: 64%;
+  font-size: clamp(6rem, 38cqi, 9.5rem);
+  line-height: 0.74;
+  letter-spacing: -0.04em;
+  padding-top: 0.05em;
+}
+.date__rest {
+  font-weight: 600;
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+.event__what {
+  display: grid;
+  gap: 12px;
+}
+.room {
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1.32;
+}
+.event__art {
+  max-height: 250px;
+  margin: 4px 0;
+}
+.event__more {
+  display: grid;
+  gap: 14px;
+}
+/* Assez de place : l'affiche se lit en paysage, date à gauche et dessin à droite. */
+@container (min-width: 620px) {
+  .event:not(.event--tall) .poster__sheet {
+    grid-template-columns: 148px minmax(0, 1fr) 210px;
+    grid-template-areas: 'date what art' 'date more art';
+    grid-template-rows: auto 1fr;
+    padding: 34px 30px 28px;
+  }
+  .event:not(.event--tall) .date {
+    grid-area: date;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .event:not(.event--tall) .date__day {
+    font-size: 9rem;
+  }
+  .event:not(.event--tall) .event__what {
+    grid-area: what;
+  }
+  .event:not(.event--tall) .event__more {
+    grid-area: more;
+    align-content: space-between;
+  }
+  .event:not(.event--tall) .event__art {
+    grid-area: art;
+    height: 230px;
+    margin: 0;
+  }
+  .event:not(.event--tall) .title {
+    font-size: 2.1rem;
+  }
+}
+
+/* ---------- Petites annonces ---------- */
+
+.offer__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  line-height: 1.3;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+.sign {
+  width: 50px;
+  flex: none;
+}
+.offer__main {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.offer__terms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+.offer__terms dt {
+  font-size: 0.89rem;
+  color: var(--soft);
+}
+.offer__terms dd {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* ---------- Papillons ---------- */
+
+.note .poster__sheet {
+  gap: 10px;
+  padding: 24px 24px 20px;
+  background-color: #ffe88a;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 26px) 100%, 0 100%);
+}
+.note .poster__sheet::after {
+  background: linear-gradient(180deg, rgb(120 90 0 / 0.14), transparent 26px);
+}
+.note__title {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: 1.14rem;
+  line-height: 1.7;
+}
+.note__job {
+  font-size: 0.89rem;
+  line-height: 1.4;
+}
+.note__points {
+  display: grid;
+  gap: 4px;
+  font-weight: 640;
+}
+.note__points li {
+  display: flex;
+  gap: 9px;
+}
+.note__points li::before {
+  flex: none;
+  width: 1ch;
+  font-weight: 850;
+}
+.note__good::before {
+  content: '+';
+  color: #17644a;
+}
+.note__bad::before {
+  content: '−';
+  color: #a5241a;
+}
+
+/* ---------- Copies grands carreaux ---------- */
+
+.course {
+  --row: 32px;
+  position: relative;
+  min-width: 0;
+  container-type: inline-size;
+  scroll-margin-top: 90px;
+  filter: drop-shadow(0 2px 2px rgb(4 14 32 / 0.4)) drop-shadow(0 9px 14px rgb(4 14 32 / 0.2));
+}
+.course__tab {
+  width: fit-content;
+  max-width: calc(100% - 40px);
+  margin-left: 26px;
+  padding: 7px 18px 6px;
+  border-radius: 9px 9px 0 0;
+  background: var(--sheet);
+  font-weight: 680;
+  font-size: 0.93rem;
+}
+.course__sheet {
+  position: relative;
+  padding: calc(var(--row) * 1.5) 26px 22px 84px;
+  color: var(--ink);
+  /* Réglure Séyès : une ligne forte, trois interlignes, des carreaux, la marge rouge, trois trous. */
+  background:
+    radial-gradient(circle at 24px 50%, #193f6b 0 8px, transparent 8.5px) 0 0 / 60px 33.33% repeat-y,
+    linear-gradient(90deg, transparent 66px, #e58d9b 66px 67.5px, transparent 67.5px),
+    linear-gradient(#cdcbee 1px, transparent 1px) 0 0 / 100% var(--row),
+    linear-gradient(#e6eef7 1px, transparent 1px) 0 0 / 100% calc(var(--row) / 4),
+    linear-gradient(90deg, #dedcf3 1px, transparent 1px) 67px 0 / var(--row) 100%,
+    #fdfdfb;
+}
+.course__title {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 5.2cqi, 1.5rem);
+  line-height: calc(var(--row) * 1.5);
+  color: var(--pen);
+  text-wrap: balance;
+}
+.diagram {
+  width: min(100%, 300px);
+  margin: 10px 0 14px;
+}
+.course__points {
+  display: grid;
+  gap: 8px;
+  line-height: 24px;
+}
+.course__points li {
+  position: relative;
+  padding-left: 18px;
+}
+.course__points li::before {
+  content: '–';
+  position: absolute;
+  left: 2px;
+  color: var(--alert);
+  font-weight: 800;
+}
+.mark {
+  color: inherit;
+  font-weight: 700;
+  background: linear-gradient(transparent 18%, #ffe04d 18% 88%, transparent 88%);
+}
+.course .poster__foot {
+  margin-top: 20px;
+}
+@container (min-width: 560px) {
+  .course__sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    column-gap: 22px;
+    align-items: start;
+  }
+  .course__title,
+  .course .poster__foot {
+    grid-column: 1 / -1;
+  }
+  .course__sheet .diagram {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .course__points {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 12px;
+  }
+}
+.paper--mint .stamp {
+  color: #96200f;
+}

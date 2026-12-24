@@ -4,9 +4,11 @@ import { ArrowLeft } from 'lucide-react';
 import { useAction, useProject } from '../campus/queries';
 import type { Project } from '../campus/types';
 import { plural, since } from '../lib/format';
-import { Motif } from '../ui/Motif';
+import { Avatar } from '../ui/Avatar';
+import { flyToPocket } from '../ui/flight';
 import { Empty, Field, FormError, Loaded, usePageTitle } from '../ui/parts';
-import { Poster, PROJECT_PAPER, Stamp } from '../ui/Poster';
+import { Poster, projectStyle, Stamp } from '../ui/Poster';
+import { placesLabel, ProjectFace } from '../ui/posters';
 import { TearStrip } from '../ui/TearStrip';
 
 function ApplyForm({ project, onSent, onCancel }: { project: Project; onSent: () => void; onCancel: () => void }) {
@@ -14,10 +16,22 @@ function ApplyForm({ project, onSent, onCancel }: { project: Project; onSent: ()
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = String(new FormData(event.currentTarget).get('message')).trim();
-    apply.mutate(message, { onSuccess: onSent });
+    const slip = event.currentTarget.querySelector('.held');
+    apply.mutate(message, {
+      onSuccess: () => {
+        if (slip) {
+          const { backgroundColor, color } = getComputedStyle(slip);
+          flyToPocket({ from: slip.getBoundingClientRect(), label: 'je postule', sheet: backgroundColor, ink: color });
+        }
+        onSent();
+      },
+    });
   };
   return (
-    <form className="sheet form" onSubmit={onSubmit}>
+    <form className="sheet form apply" onSubmit={onSubmit}>
+      <span className={`held paper--${projectStyle(project).paper}`} aria-hidden="true">
+        <span className="tab__text">je postule</span>
+      </span>
       <h2 className="mid">Votre mot pour {project.author.name}</h2>
       <Field label="Message" hint="Ce que vous savez faire, et quand vous êtes libre. 500 caractères au plus.">
         {(field) => (
@@ -58,11 +72,12 @@ function Candidates({ project }: { project: Project }) {
       {pending.length === 0 && <p className="muted">Aucune candidature en attente.</p>}
       {pending.map((application) => (
         <div key={application.id} className="candidate">
-          <p>
-            <strong>{application.applicant.name}</strong>{' '}
+          <p className="byline">
+            <Avatar person={application.applicant} size={40} />
+            <strong>{application.applicant.name}</strong>
             <span className="muted small">{since(application.createdAt)}</span>
           </p>
-          <p>{application.message}</p>
+          <p className="candidate__message">{application.message}</p>
           <div className="row">
             <button
               type="button"
@@ -135,7 +150,8 @@ function Detail({ project }: { project: Project }) {
     <div className="split">
       <Poster
         id={project.id}
-        paper={PROJECT_PAPER[project.category]}
+        className="poster--full"
+        paper={projectStyle(project).paper}
         strip={
           !project.isMine &&
           !project.done &&
@@ -150,14 +166,13 @@ function Detail({ project }: { project: Project }) {
           )
         }
       >
-        <Motif id={project.id} />
-        <h1 className="poster__title">{project.title}</h1>
+        <ProjectFace project={project} heading="h1" />
         {project.description.split(/\n{2,}/).map((paragraph) => (
           <p key={paragraph} className="poster__text">
             {paragraph}
           </p>
         ))}
-        <p className="room">{project.technologies.join(', ')}</p>
+        <p className="poster__tools">{project.technologies.join(', ')}</p>
         {project.done && <Stamp>terminé</Stamp>}
         {status === 'PENDING' && (
           <div className="row">
@@ -179,21 +194,24 @@ function Detail({ project }: { project: Project }) {
         {status === 'REJECTED' && <p>Votre candidature n’a pas été retenue.</p>}
         <FormError error={withdraw.error} />
         <p className="poster__foot">
-          <span>
-            {project.category}, affiché {since(project.createdAt)}
-          </span>
-          <span>
-            {project.done
-              ? null
-              : project.openPlaces > 0
-                ? `cherche ${plural(project.openPlaces, 'personne')}`
-                : 'équipe complète'}
-          </span>
+          <span>{project.done ? project.category : `${project.category}, affiché ${since(project.createdAt)}`}</span>
+          <span>{placesLabel(project)}</span>
         </p>
       </Poster>
       <div>
         {isApplying && (
           <ApplyForm project={project} onSent={() => setFresh(true)} onCancel={() => setApplying(false)} />
+        )}
+        {canApply && !applying && (
+          <section className="sheet places">
+            <h2 className="mid">
+              {project.openPlaces > 1 ? `Il reste ${project.openPlaces} places` : 'Il reste une place'}
+            </h2>
+            <p>Arrachez une languette au bas de l’affiche, puis laissez un mot à {project.author.name}.</p>
+            <button type="button" className="btn" onClick={() => setApplying(true)}>
+              Écrire mon mot
+            </button>
+          </section>
         )}
         {project.isMine && <Candidates project={project} />}
         <section className="sheet">
@@ -203,8 +221,12 @@ function Detail({ project }: { project: Project }) {
           <ul>
             {project.members.map((member) => (
               <li key={member.id} className="person">
-                <strong>{member.name}</strong>
-                <span className="muted">{member.role}</span>
+                <Avatar person={member} size={44} />
+                <span>
+                  <strong>{member.name}</strong>
+                  <br />
+                  <span className="muted">{member.role}</span>
+                </span>
               </li>
             ))}
           </ul>

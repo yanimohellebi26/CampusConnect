@@ -12,9 +12,12 @@ function subscribe(onChange: () => void) {
 const matches = (query: string) => window.matchMedia?.(query).matches ?? false;
 const columnCount = () => (matches(WIDE) ? 3 : matches(MEDIUM) ? 2 : 1);
 
+/** Assez de place pour deux panneaux de travail côte à côte. */
+export const useIsWide = () => useSyncExternalStore(subscribe, () => matches(WIDE));
+
 export interface WallItem {
   key: string;
-  /** Hauteur approximative dans une colonne moyenne. */
+  /** Encombrement approximatif : hauteur relevée à l'écran, multipliée par la largeur de la colonne. */
   weight: number;
   node: ReactNode;
 }
@@ -23,22 +26,11 @@ export interface WallItem {
  * Accroche les affiches sur des colonnes de largeurs inégales, chacune sous la moins remplie.
  * Sur mobile, une seule colonne garde l'ordre des données.
  */
-export function Wall({
-  items,
-  widths = [5, 4, 3],
-  inOrder = false,
-}: {
-  items: WallItem[];
-  widths?: [number, number, number];
-  /** Remplit rang par rang, pour une suite qui se lit de gauche à droite. */
-  inOrder?: boolean;
-}) {
+export function Wall({ items, widths = [5, 4, 4] }: { items: WallItem[]; widths?: number[] }) {
   const count = useSyncExternalStore(subscribe, columnCount);
   const columns = widths.slice(0, count).map((width) => ({ width, height: 0, items: [] as WallItem[] }));
-  for (const [index, item] of items.entries()) {
-    const column = inOrder
-      ? columns[index % columns.length]
-      : columns.reduce((lowest, candidate) => (candidate.height < lowest.height ? candidate : lowest));
+  for (const item of items) {
+    const column = columns.reduce((lowest, candidate) => (candidate.height < lowest.height ? candidate : lowest));
     column.items.push(item);
     column.height += item.weight / column.width;
   }

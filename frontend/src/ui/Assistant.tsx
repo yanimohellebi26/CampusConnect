@@ -5,7 +5,11 @@ import { create } from 'zustand';
 import { answerByWords, ask, MAX_QUESTION, type AssistantAnswer } from '../campus/assistant';
 import { buildCatalog, type CardType } from '../campus/catalog';
 import { useCampusSource, useSession } from '../campus/session';
+import { demoOffers } from '../campus/demo';
 import type { CampusSource } from '../campus/types';
+import { Art } from './art/Art';
+import { CompanySign } from './art/companies';
+import { CourseDiagram } from './art/courses';
 
 interface Exchange {
   question: string;
@@ -31,12 +35,16 @@ useSession.subscribe((state, previous) => {
   if (state.mode !== previous.mode) useAssistant.setState({ exchanges: [], isOpen: false });
 });
 
-const PAPER: Record<CardType, string> = {
-  projet: 'poster--sky',
-  evenement: 'poster--rose',
-  cours: 'poster--paper',
-  annonce: 'poster--paper',
-};
+/** Vignette d'une fiche : le même dessin que sur son affiche. L'identifiant suit le type, « projet:velobus ». */
+function Thumb({ card }: { card: { id: string; type: CardType } }) {
+  const id = card.id.slice(card.id.indexOf(':') + 1);
+  if (card.type === 'cours') return <CourseDiagram id={id} />;
+  if (card.type === 'annonce') {
+    return <CompanySign company={demoOffers().find((offer) => offer.id === id)?.company ?? ''} />;
+  }
+  return <Art id={id} />;
+}
+
 const TYPE: Record<CardType, string> = {
   projet: 'Projet',
   evenement: 'Agenda',
@@ -139,15 +147,20 @@ export function Assistant() {
                   <Link
                     key={card.id}
                     to={card.href}
-                    className={`found ${PAPER[card.type]}`}
+                    className="found"
                     // Sur téléphone, le panneau couvre la page : on le ferme pour voir l'affiche.
                     onClick={() => window.matchMedia?.('(max-width: 899px)').matches && close()}
                   >
-                    <span className="found__title">{card.title}</span>
-                    <span className="small">
-                      {TYPE[card.type]} : {card.detail}
+                    <span className="found__thumb" aria-hidden="true">
+                      <Thumb card={card} />
                     </span>
-                    {card.reason && <span className="small">{card.reason}</span>}
+                    <span className="found__text">
+                      <span className="found__title">{card.title}</span>
+                      <span className="small muted">
+                        {TYPE[card.type]} : {card.detail}
+                      </span>
+                      {card.reason && <span className="small">{card.reason}</span>}
+                    </span>
                   </Link>
                 ))}
               </>

@@ -1,4 +1,4 @@
-import '../index.css';
+import '../styles/portfolio.css';
 import { PortfolioColorful } from './PortfolioColorful';
 import { PortfolioDark } from './PortfolioDark';
 import { PortfolioGlass } from './PortfolioGlass';

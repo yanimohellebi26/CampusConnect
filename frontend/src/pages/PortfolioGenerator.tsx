@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useProjects } from '../campus/queries';
 import { useSession } from '../campus/session';
 import type { Me, Project } from '../campus/types';
 import { DEMO_PORTFOLIO } from '../data/demoPortfolio';
 import type { PortfolioData, PortfolioEducation, PortfolioExperience, PortfolioProject } from '../types/portfolio';
 import { Field, Loaded, PageHead } from '../ui/parts';
+import { ThemeThumb } from '../ui/ThemeThumb';
+import { useIsWide } from '../ui/Wall';
 import { PORTFOLIO_THEMES } from './portfolioThemes';
 
 type PersonalInfo = PortfolioData['personalInfo'];
@@ -117,7 +119,7 @@ function Section<T>({
     <section className="sheet">
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
         <h2 className="mid">{title}</h2>
-        <button type="button" className="btn btn--plain" onClick={() => onChange([...items, blank()])}>
+        <button type="button" className="link" onClick={() => onChange([...items, blank()])}>
           Ajouter
         </button>
       </div>
@@ -147,6 +149,28 @@ function download(data: PortfolioData) {
   URL.revokeObjectURL(url);
 }
 
+/** Largeur à laquelle la page est dessinée avant d'être réduite, comme sur un vrai écran d'ordinateur. */
+const PAGE_WIDTH = 1120;
+
+function Frame({ children }: { children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    if (!frame.current || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([{ contentRect }]) =>
+      // Sur téléphone, on montre la page telle qu'un téléphone l'affiche.
+      setZoom(contentRect.width > 520 ? Math.min(1, contentRect.width / PAGE_WIDTH) : 1),
+    );
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div className="studio__frame" ref={frame} data-testid="portfolio-preview" tabIndex={0} role="region" aria-label="Aperçu de la page">
+      <div style={{ zoom }}>{children}</div>
+    </div>
+  );
+}
+
 export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
   const [data, setData] = useState(initial);
   const [themeId, setThemeId] = useState('minimal');
@@ -157,6 +181,23 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
     setData((current) => ({ ...current, personalInfo: { ...current.personalInfo, ...change } }));
   const newId = () => crypto.randomUUID();
 
+  const isWide = useIsWide();
+  const styles = (
+    <div className="styles" role="group" aria-label="Style de la page">
+      {PORTFOLIO_THEMES.map(({ id, name }) => (
+        <button key={id} type="button" className="style" aria-pressed={id === themeId} onClick={() => setThemeId(id)}>
+          <ThemeThumb id={id} />
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+  const page = (
+    <Frame>
+      <Theme data={data} />
+    </Frame>
+  );
+
   return (
     <>
       <PageHead title="Votre portfolio" intro="Remplissez, choisissez un style, regardez. Rien n’est publié.">
@@ -164,32 +205,16 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
           <button type="button" className="btn" onClick={() => setIsPreview(!isPreview)}>
             {isPreview ? 'Reprendre l’écriture' : 'Voir la page'}
           </button>
-          <button type="button" className="btn btn--plain" onClick={() => download(data)}>
+          <button type="button" className="link" onClick={() => download(data)}>
             Télécharger les données
           </button>
         </div>
       </PageHead>
-      <div className="filters">
-        <div className="chips" role="group" aria-label="Style de la page">
-          {PORTFOLIO_THEMES.map(({ id, name }) => (
-            <button
-              key={id}
-              type="button"
-              className="chip"
-              aria-pressed={id === themeId}
-              onClick={() => setThemeId(id)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      </div>
+      {(isPreview || !isWide) && <div className="studio__styles">{styles}</div>}
       {isPreview ? (
-        <div className="preview preview--framed" data-testid="portfolio-preview">
-          <Theme data={data} />
-        </div>
+        page
       ) : (
-        <div className="split">
+        <div className="studio">
           <div>
             <section className="sheet form">
               <h2 className="mid">Vous</h2>
@@ -224,8 +249,6 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
                 </>
               )}
             </Section>
-          </div>
-          <div>
             <Section<PortfolioProject>
               title="Projets"
               items={data.projects}
@@ -273,6 +296,12 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
               )}
             </Section>
           </div>
+          {isWide && (
+            <div className="studio__view">
+              {styles}
+              {page}
+            </div>
+          )}
         </div>
       )}
     </>

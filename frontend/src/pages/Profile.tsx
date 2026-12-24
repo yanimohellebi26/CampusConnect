@@ -6,7 +6,11 @@ import { useAction, useEvents, useProjects } from '../campus/queries';
 import { useSession } from '../campus/session';
 import type { Me, ProfileInput } from '../campus/types';
 import { longDate } from '../lib/format';
-import { Field, FormError, Loaded, PageHead } from '../ui/parts';
+import { Art } from '../ui/art/Art';
+import { Avatar } from '../ui/Avatar';
+import { Field, FormError, Loaded, usePageTitle } from '../ui/parts';
+import { eventPaper, projectStyle } from '../ui/Poster';
+import { THEME_IDS, ThemeThumb } from '../ui/ThemeThumb';
 
 function EditForm({ me, onClose }: { me: Me; onClose: () => void }) {
   const setMe = useSession((state) => state.setMe);
@@ -71,47 +75,49 @@ function EditForm({ me, onClose }: { me: Me; onClose: () => void }) {
   );
 }
 
+const ROLE = { PENDING: 'candidature envoyée', REJECTED: 'candidature non retenue', ACCEPTED: 'dans l’équipe' };
+
+/** Les affiches de la personne, en petit : ses projets, puis ses rendez-vous. */
 function MyThings({ me }: { me: Me }) {
   const projects = useProjects();
   const events = useEvents();
   return (
-    <section className="sheet">
-      <h2 className="mid" style={{ marginBottom: 8 }}>
-        Au panneau
+    <section aria-labelledby="mes-affiches">
+      <h2 className="mid" id="mes-affiches">
+        Vos affiches
       </h2>
       <Loaded query={projects}>
         {(all) => {
           const mine = all.filter((p) => p.isMine || p.members.some((m) => m.id === me.id) || p.myApplication);
           const joined = (events.data ?? []).filter((event) => event.isRegistered || event.isMine);
-          if (mine.length + joined.length === 0) {
-            return <p className="muted">Ni projet ni inscription pour l’instant.</p>;
-          }
           return (
-            <ul>
+            <ul className="minis">
               {mine.map((project) => (
-                <li key={project.id} className="person">
-                  <Link className="link" to={`/projects/${project.id}`}>
-                    {project.title}
+                <li key={project.id}>
+                  <Link className={`mini paper--${projectStyle(project).paper}`} to={`/projects/${project.id}`}>
+                    <Art id={project.id} />
+                    <span className="mini__title">{project.title}</span>
+                    <span className="small">
+                      {project.isMine ? 'vous portez le projet' : ROLE[project.myApplication?.status ?? 'ACCEPTED']}
+                    </span>
                   </Link>
-                  <span className="muted">
-                    {project.isMine
-                      ? 'vous portez le projet'
-                      : project.myApplication?.status === 'PENDING'
-                        ? 'candidature envoyée'
-                        : project.myApplication?.status === 'REJECTED'
-                          ? 'candidature non retenue'
-                          : 'dans l’équipe'}
-                  </span>
                 </li>
               ))}
               {joined.map((event) => (
-                <li key={event.id} className="person">
-                  <Link className="link" to={`/events#${event.id}`}>
-                    {event.title}
+                <li key={event.id}>
+                  <Link className={`mini paper--${eventPaper(event)}`} to={`/events#${event.id}`}>
+                    <Art id={event.id} />
+                    <span className="mini__title">{event.title}</span>
+                    <span className="small">{longDate(event.startsAt)}</span>
                   </Link>
-                  <span className="muted">{longDate(event.startsAt)}</span>
                 </li>
               ))}
+              <li>
+                <Link className="mini mini--new" to="/projects/new">
+                  <span className="mini__title">Afficher un projet</span>
+                  <span className="small">Un titre, trois phrases, des languettes.</span>
+                </Link>
+              </li>
             </ul>
           );
         }}
@@ -133,7 +139,7 @@ function AccountTools() {
     },
   });
   return (
-    <section className="sheet stack">
+    <section className="leave">
       <h2 className="mid">{mode === 'member' ? 'Votre compte' : 'La visite'}</h2>
       {mode === 'visitor' && <p>En quittant, vous effacez vos changements de ce navigateur.</p>}
       <div className="row">
@@ -158,49 +164,89 @@ function AccountTools() {
   );
 }
 
+const since = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+
+function StudentCard({ me, onEdit }: { me: Me; onEdit: () => void }) {
+  const name = `${me.firstName} ${me.lastName}`;
+  return (
+    <section className="idcard">
+      <div className="idcard__top">
+        <Avatar person={{ id: me.id, name }} size={132} />
+        <div>
+          <h1 className="title title--wide">{name}</h1>
+          <p>{me.headline}</p>
+          <p className="idcard__fine">
+            {me.email}
+            {me.createdAt && (
+              <>
+                <br />
+                Au panneau depuis {since.format(new Date(me.createdAt))}
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+      <div className="idcard__rest">
+        <p className="poster__text">{me.bio || 'Pas encore de présentation.'}</p>
+        {me.skills.length > 0 && (
+          <ul className="stickers" aria-label="Compétences">
+            {me.skills.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </ul>
+        )}
+        <button type="button" className="btn" onClick={onEdit}>
+          Modifier
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function Profile() {
   const me = useSession((state) => state.me)!;
   const isVisitor = useSession((state) => state.mode === 'visitor');
   const [editing, setEditing] = useState(false);
+  usePageTitle(`${me.firstName} ${me.lastName}`);
   return (
-    <>
-      <PageHead title={`${me.firstName} ${me.lastName}`} intro={me.headline} />
-      <div className="split">
-        <section className="sheet stack">
-          {editing ? (
-            <EditForm me={me} onClose={() => setEditing(false)} />
-          ) : (
-            <>
-              <p className="poster__text">{me.bio || 'Pas encore de présentation.'}</p>
-              {me.skills.length > 0 && <p className="room">{me.skills.join(', ')}</p>}
-              <p className="muted">{me.email}</p>
-              <div className="row">
-                <button type="button" className="btn" onClick={() => setEditing(true)}>
-                  Modifier
-                </button>
-              </div>
-            </>
-          )}
+    <div className="profile">
+      <div className="profile__me">
+      {editing ? (
+        <section className="sheet">
+          <h1 className="mid" style={{ marginBottom: 20 }}>
+            Modifier votre carte
+          </h1>
+          <EditForm me={me} onClose={() => setEditing(false)} />
         </section>
-        <div>
-          <MyThings me={me} />
-          <section className="sheet stack">
-            <h2 className="mid">Votre portfolio</h2>
-            <p>Une page à montrer hors de la fac, dans cinq styles.</p>
-            <div className="row">
-              <Link className="btn btn--plain" to="/portfolio/generator">
-                Composer le mien
-              </Link>
-              {isVisitor && (
-                <Link className="link" to="/portfolio/sophie-martin">
-                  Voir un exemple
-                </Link>
-              )}
-            </div>
-          </section>
-          <AccountTools />
-        </div>
+      ) : (
+        <StudentCard me={me} onEdit={() => setEditing(true)} />
+      )}
+        <AccountTools />
       </div>
-    </>
+      <div className="profile__side">
+        <MyThings me={me} />
+        <section className="showcase" aria-labelledby="mon-portfolio">
+          <h2 className="mid" id="mon-portfolio">
+            Votre portfolio
+          </h2>
+          <p>Une page à montrer hors de la fac, dans cinq styles.</p>
+          <div className="showcase__themes" aria-hidden="true">
+            {THEME_IDS.map((id) => (
+              <ThemeThumb key={id} id={id} />
+            ))}
+          </div>
+          <div className="row">
+            <Link className="btn" to="/portfolio/generator">
+              Composer le mien
+            </Link>
+            {isVisitor && (
+              <Link className="link" to="/portfolio/sophie-martin">
+                Voir un exemple
+              </Link>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

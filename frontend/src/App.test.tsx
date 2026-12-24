@@ -73,7 +73,9 @@ describe('mode visiteur', () => {
     fireEvent.change(screen.getByLabelText('Salle ou lieu'), { target: { value: 'La plage' } });
     fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2099-06-01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Accrocher l’affiche' }));
-    expect(await screen.findByText('Marée basse')).toBeTruthy();
+    // L'aperçu du formulaire porte déjà ce titre : on attend d'être revenu à l'agenda.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeTruthy();
+    expect(screen.getByText('Marée basse')).toBeTruthy();
 
     await router.navigate('/chat/ia');
     fireEvent.change(await screen.findByLabelText('Message dans ia'), { target: { value: 'Bonjour !' } });

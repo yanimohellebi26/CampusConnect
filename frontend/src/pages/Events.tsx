@@ -1,11 +1,27 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAction, useEvents } from '../campus/queries';
-import { EVENT_CATEGORIES, type EventCategory, type EventInput } from '../campus/types';
+import { EVENT_CATEGORIES, type CampusEvent, type EventCategory, type EventInput } from '../campus/types';
 import { matchesSearch } from '../lib/search';
 import { Empty, Field, Filters, FormError, Loaded, PageHead } from '../ui/parts';
-import { eventItem } from '../ui/posters';
-import { Wall } from '../ui/Wall';
+import { Calendar, mondayOf } from '../ui/Calendar';
+import { eventPaper, Poster } from '../ui/Poster';
+import { EventFace, EventPoster } from '../ui/posters';
+import { TabsPreview } from '../ui/TearStrip';
+
+const WEEK = 604_800_000;
+
+/** Range les événements par éloignement, en gardant l'ordre des dates. */
+function byWeek(events: CampusEvent[], now = new Date()): Array<[string, CampusEvent[]]> {
+  const monday = mondayOf(now).getTime();
+  const groups = new Map<string, CampusEvent[]>();
+  for (const event of events) {
+    const weeks = Math.round((mondayOf(new Date(event.startsAt)).getTime() - monday) / WEEK);
+    const name = weeks <= 0 ? 'Cette semaine' : weeks === 1 ? 'La semaine prochaine' : 'Plus tard';
+    groups.set(name, [...(groups.get(name) ?? []), event]);
+  }
+  return [...groups];
+}
 
 export function Events() {
   const events = useEvents();
@@ -14,7 +30,7 @@ export function Events() {
 
   return (
     <>
-      <PageHead title="Agenda" intro="Du plus proche au plus lointain. Une languette, une place.">
+      <PageHead title="Agenda" intro="Du plus proche au plus lointain. Une languette, c’est une place.">
         <Link className="btn" to="/events/new">
           Annoncer un événement
         </Link>
@@ -35,7 +51,25 @@ export function Events() {
               (!category || event.category === category) &&
               matchesSearch(search, [event.title, event.description, event.location, event.organizer.name]),
           );
-          if (shown.length > 0) return <Wall items={shown.map(eventItem)} widths={[4, 5, 4]} inOrder />;
+          if (shown.length > 0) {
+            return (
+              <div className="agenda">
+                <div className="agenda__side">
+                  <Calendar events={shown} />
+                </div>
+                <div className="agenda__list">
+                  {byWeek(shown).map(([name, group]) => (
+                    <section key={name} className="agenda__week">
+                      <h2 className="mid">{name}</h2>
+                      {group.map((event) => (
+                        <EventPoster key={event.id} event={event} />
+                      ))}
+                    </section>
+                  ))}
+                </div>
+              </div>
+            );
+          }
           return all.length === 0 ? (
             <Empty title="Rien à l’agenda">
               <p>Aucun événement à venir. Une salle, une heure, un sujet suffisent pour en annoncer un.</p>
@@ -85,8 +119,33 @@ function readForm(form: HTMLFormElement): EventInput {
   };
 }
 
+/** L'affiche telle qu'elle sera, à partir d'un formulaire encore incomplet. */
+function draftFrom(form: HTMLFormElement): CampusEvent {
+  const data = new FormData(form);
+  const text = (name: string) => String(data.get(name) ?? '').trim();
+  const day = text('date') || today();
+  const at = (time: string) => new Date(`${day}T${time || '18:00'}`).toISOString();
+  return {
+    id: 'brouillon',
+    title: text('title') || 'Le titre de votre événement',
+    description: text('description'),
+    category: text('category') as EventCategory,
+    location: text('location') || 'La salle',
+    startsAt: at(text('from')),
+    endsAt: at(text('to')),
+    capacity: Number(data.get('capacity')),
+    registered: 0,
+    organizer: { id: '', name: '' },
+    isMine: true,
+    isRegistered: false,
+  };
+}
+
 export function NewEvent() {
   const navigate = useNavigate();
+  const [draft, setDraft] = useState<CampusEvent | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => setDraft(draftFrom(form.current!)), []);
   const create = useAction(['events'], (source, input: EventInput) => source.createEvent(input));
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -95,9 +154,15 @@ export function NewEvent() {
     });
   };
   return (
-    <div className="page--narrow">
+    <>
       <PageHead title="Annoncer un événement" />
-      <form className="sheet form" onSubmit={onSubmit}>
+      <div className="compose">
+      <form
+        ref={form}
+        className="sheet form"
+        onSubmit={onSubmit}
+        onInput={(event) => setDraft(draftFrom(event.currentTarget))}
+      >
         <Field label="Titre">
           {(field) => <input {...field} className="input" name="title" required minLength={3} maxLength={80} />}
         </Field>
@@ -164,6 +229,23 @@ export function NewEvent() {
           </button>
         </div>
       </form>
-    </div>
+      {draft && (
+        <div className="compose__preview" aria-hidden="true">
+          <Poster
+            id="brouillon"
+            className="event event--tall"
+            paper={eventPaper(draft)}
+            fixing="pin"
+            strip={<TabsPreview label="je viens" slots={draft.capacity} />}
+          >
+            <EventFace event={draft} heading="p" />
+            <div className="event__more">
+              <p className="poster__text">{draft.description || 'Votre texte s’affichera ici.'}</p>
+            </div>
+          </Poster>
+        </div>
+      )}
+      </div>
+    </>
   );
 }

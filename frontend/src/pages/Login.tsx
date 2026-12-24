@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../campus/apiSource';
+import { VISITOR } from '../campus/demo';
 import { useSession } from '../campus/session';
+import { Avatar } from '../ui/Avatar';
 import { Field, FormError, usePageTitle } from '../ui/parts';
 import { useAccountsOpen } from './Landing';
 
@@ -101,42 +103,43 @@ export function Login() {
 
   return (
     <div className="app">
-      <main className="page page--narrow">
-        <Link className="back wordmark" to="/">
+      <main className={accounts.data ? 'page entry' : 'page entry entry--single'}>
+        <Link className="wordmark entry__home" to="/">
           CampusConnect
         </Link>
-        <h1 className="big" style={{ margin: '18px 0 26px' }}>
-          Entrer
-        </h1>
-        <section className="sheet stack">
-          <h2 className="mid">En visiteur</h2>
-          <p>
-            Vous prenez le profil inventé de Sophie Martin et vous essayez tout : postuler, vous inscrire, écrire dans
-            un salon. Vos changements restent dans votre navigateur.
-          </p>
-          <button
-            type="button"
-            className="btn"
-            style={{ justifySelf: 'start' }}
-            onClick={() => {
-              enterAsVisitor();
-              navigate(next, { replace: true });
-            }}
-          >
-            Explorer en visiteur
-          </button>
-        </section>
-        {accounts.isPending ? (
-          <p className="muted" role="status" style={{ marginTop: 20 }}>
-            Je regarde si les comptes sont ouverts…
-          </p>
-        ) : accounts.data ? (
-          <AccountForm onDone={() => navigate(next, { replace: true })} />
-        ) : (
-          <p className="muted" style={{ marginTop: 20 }}>
-            Les comptes ne sont pas ouverts sur cette version en ligne.
-          </p>
-        )}
+        <h1 className="big">Entrer</h1>
+        <div className="entry__ways">
+          <section className="badge">
+            <span className="badge__clip" aria-hidden="true" />
+            <div className="badge__head">
+              <Avatar person={{ id: VISITOR.id, name: 'Sophie Martin' }} size={112} />
+              <h2 className="title title--wide">En visiteur</h2>
+            </div>
+            <p>
+              Vous prenez le profil inventé de Sophie Martin et vous essayez tout : postuler, vous inscrire, écrire dans
+              un salon. Vos changements restent dans votre navigateur.
+            </p>
+            <button
+              type="button"
+              className="btn btn--big"
+              onClick={() => {
+                enterAsVisitor();
+                navigate(next, { replace: true });
+              }}
+            >
+              Explorer en visiteur
+            </button>
+          </section>
+          {accounts.isPending ? (
+            <p className="entry__note" role="status">
+              Je regarde si les comptes sont ouverts…
+            </p>
+          ) : accounts.data ? (
+            <AccountForm onDone={() => navigate(next, { replace: true })} />
+          ) : (
+            <p className="entry__note">Les comptes ne sont pas ouverts sur cette version en ligne.</p>
+          )}
+        </div>
       </main>
     </div>
   );

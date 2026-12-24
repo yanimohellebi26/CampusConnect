@@ -1,38 +1,11 @@
 import { useState } from 'react';
-import { demoResources, type Resource } from '../campus/demo';
+import { demoResources } from '../campus/demo';
 import { useSession } from '../campus/session';
-import { since } from '../lib/format';
 import { matchesSearch } from '../lib/search';
 import { Empty, Filters, PageHead } from '../ui/parts';
-import { Poster, type Paper } from '../ui/Poster';
-import { Wall } from '../ui/Wall';
+import { CourseSheet } from '../ui/posters';
 
 const YEARS = ['L2', 'L3', 'M1'] as const;
-const PAPER: Record<Resource['kind'], Paper> = { Fiche: 'paper', Méthode: 'sky', Corrigé: 'rose' };
-
-function Sheet({ resource }: { resource: Resource }) {
-  return (
-    <Poster id={resource.id} paper={PAPER[resource.kind]}>
-      <p className="room">
-        {resource.subject}, {resource.year}
-      </p>
-      <h2 className="poster__title poster__title--calm">{resource.title}</h2>
-      <ul className="points">
-        {resource.points.map((point) => (
-          <li key={point} className="points__item">
-            {point}
-          </li>
-        ))}
-      </ul>
-      <p className="poster__foot">
-        <span>
-          {resource.kind} de {resource.author}
-        </span>
-        <span>mise à jour {since(resource.updatedAt)}</span>
-      </p>
-    </Poster>
-  );
-}
 
 export function Resources() {
   const isMember = useSession((state) => state.mode === 'member');
@@ -59,20 +32,17 @@ export function Resources() {
         allLabel="Toutes"
       />
       {shown.length > 0 ? (
-        <Wall
-          widths={[4, 5, 4]}
-          items={shown.map((resource) => ({
-            key: resource.id,
-            weight: 2 + resource.points.join('').length / 120,
-            node: <Sheet resource={resource} />,
-          }))}
-        />
+        <div className="courses">
+          {shown.map((resource) => (
+            <CourseSheet key={resource.id} resource={resource} />
+          ))}
+        </div>
       ) : (
         <Empty title={year && !search ? `Pas encore de fiche de ${year}` : 'Aucune fiche ne correspond'}>
           <p>Essayez une autre notion, ou revoyez toutes les fiches.</p>
           <button
             type="button"
-            className="btn btn--plain"
+            className="btn"
             onClick={() => {
               setSearch('');
               setYear(null);

@@ -1,8 +1,11 @@
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useAction, useProject } from '../campus/queries';
 import { PROJECT_CATEGORIES, type Project, type ProjectCategory, type ProjectInput } from '../campus/types';
 import { Field, FormError, Loaded, PageHead } from '../ui/parts';
+import { Poster, projectStyle } from '../ui/Poster';
+import { ProjectFace } from '../ui/posters';
+import { TabsPreview } from '../ui/TearStrip';
 
 function readForm(form: HTMLFormElement): ProjectInput {
   const data = new FormData(form);
@@ -21,6 +24,10 @@ function Form({ project }: { project?: Project }) {
   const save = useAction(['projects'], (source, input: ProjectInput) =>
     project ? source.updateProject(project.id, input) : source.createProject(input),
   );
+  const [draft, setDraft] = useState<ProjectInput>(
+    project ?? { title: '', description: '', category: PROJECT_CATEGORIES[0], technologies: [], openPlaces: 2 },
+  );
+  const face = { ...draft, id: project?.id ?? 'brouillon', title: draft.title || 'Le titre de votre projet' } as Project;
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     save.mutate(readForm(event.currentTarget), {
@@ -28,7 +35,12 @@ function Form({ project }: { project?: Project }) {
     });
   };
   return (
-    <form className="sheet form" onSubmit={onSubmit}>
+    <div className="compose">
+    <form
+      className="sheet form"
+      onSubmit={onSubmit}
+      onInput={(event) => setDraft(readForm(event.currentTarget))}
+    >
       <Field label="Titre">
         {(field) => (
           <input
@@ -101,15 +113,27 @@ function Form({ project }: { project?: Project }) {
         </button>
       </div>
     </form>
+      <div className="compose__preview" aria-hidden="true">
+        <Poster
+          id="affiche-brouillon"
+          paper={projectStyle(face).paper}
+          strip={<TabsPreview label="je postule" slots={draft.openPlaces} />}
+        >
+          <ProjectFace project={face} heading="p" />
+          <p className="poster__text">{draft.description.split('\n')[0] || 'Votre texte s’affichera ici.'}</p>
+          <p className="poster__tools">{draft.technologies.join(', ')}</p>
+        </Poster>
+      </div>
+    </div>
   );
 }
 
 export function NewProject() {
   return (
-    <div className="page--narrow">
+    <>
       <PageHead title="Afficher un projet" />
       <Form />
-    </div>
+    </>
   );
 }
 
@@ -117,11 +141,11 @@ export function EditProject() {
   const { projectId = '' } = useParams();
   const project = useProject(projectId);
   return (
-    <div className="page--narrow">
+    <>
       <PageHead title="Modifier l’affiche" />
       <Loaded query={project}>
         {(data) => (data.isMine ? <Form project={data} /> : <Navigate to={`/projects/${data.id}`} replace />)}
       </Loaded>
-    </div>
+    </>
   );
 }
