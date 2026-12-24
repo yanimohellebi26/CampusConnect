@@ -4,9 +4,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './campus/queries';
 import { useSession } from './campus/session';
 import { Announcements } from './pages/Announcements';
-import { Board } from './pages/Board';
+import { Credits } from './pages/Credits';
 import { Events, NewEvent } from './pages/Events';
-import { Landing } from './pages/Landing';
+import { Dashboard, Landing } from './pages/Home';
 import { Login } from './pages/Login';
 import { Profile } from './pages/Profile';
 import { ProjectDetail } from './pages/ProjectDetail';
@@ -19,10 +19,11 @@ import { Shell } from './ui/Shell';
 export const routes: RouteObject[] = [
   { path: '/', element: <Landing /> },
   { path: '/login', element: <Login /> },
+  { path: '/credits', element: <Credits /> },
   {
     element: <Shell />,
     children: [
-      { path: '/dashboard', element: <Board /> },
+      { path: '/dashboard', element: <Dashboard /> },
       { path: '/projects', element: <Projects /> },
       { path: '/projects/new', element: <NewProject /> },
       { path: '/projects/:projectId', element: <ProjectDetail /> },

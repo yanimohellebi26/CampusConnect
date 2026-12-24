@@ -52,14 +52,16 @@ const poster = async (id: string) => {
 describe('mode visiteur', () => {
   it("n'envoie aucune requête pendant tout le parcours", async () => {
     const router = await open('/dashboard');
+    expect(await screen.findByText('Projets qui cherchent du monde')).toBeTruthy();
+    await router.navigate('/events');
     fireEvent.click((await poster('atelier-git')).getByRole('button', { name: /Venir à/ }));
     expect(await (await poster('atelier-git')).findByText('inscrit')).toBeTruthy();
 
     await router.navigate('/projects/salles-libres');
-    fireEvent.click(await screen.findByRole('button', { name: /Postuler, 2 places libres/ }));
-    fireEvent.change(await screen.findByLabelText('Message'), { target: { value: 'Je connais bien React.' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Postuler' }));
+    fireEvent.change(await screen.findByLabelText('Message à Inès'), { target: { value: 'Je connais bien React.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer ma candidature' }));
-    expect(await screen.findByText('candidature envoyée')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Candidature envoyée' })).toBeTruthy();
 
     await router.navigate('/projects/new');
     fireEvent.change(await screen.findByLabelText('Titre'), { target: { value: 'Horloge à marée' } });
@@ -91,13 +93,13 @@ describe('mode visiteur', () => {
     expect(requests).toEqual([]);
   });
 
-  it('retrouve ses languettes sur le panneau, et peut les rendre', async () => {
+  it('retrouve son inscription dans le suivi, et peut l’annuler', async () => {
     const router = await open('/events');
     fireEvent.click((await poster('cafe-stages')).getByRole('button', { name: /Venir à/ }));
     await (await poster('cafe-stages')).findByText('inscrit');
     await router.navigate('/dashboard');
-    const pocket = within((await screen.findByText('Vos languettes')).closest('section')!);
-    expect(pocket.getByText('Café des stages')).toBeTruthy();
+    const followUp = within((await screen.findByRole('heading', { name: 'Mon suivi' })).closest('section')!);
+    expect(await followUp.findByText('Café des stages')).toBeTruthy();
 
     await router.navigate('/events');
     fireEvent.click((await poster('cafe-stages')).getByRole('button', { name: 'Je ne viens plus' }));
@@ -107,20 +109,24 @@ describe('mode visiteur', () => {
   it('accepte une candidature à son projet', async () => {
     await open('/projects/donjon-bu');
     fireEvent.click(await screen.findByRole('button', { name: 'Accepter Nora' }));
-    expect(await screen.findByText('cherche 1 personne')).toBeTruthy();
+    expect(await screen.findByText('1 place dans l’équipe')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Accepter Nora' })).toBeNull();
   });
 
   it('filtre les projets, et sait dire que rien ne correspond', async () => {
-    await open('/projects');
+    const router = await open('/projects');
     await poster('salles-libres');
+    const shown = () => document.querySelectorAll('.project');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'godot' } });
-    expect(document.querySelectorAll('.poster')).toHaveLength(1);
+    expect(shown()).toHaveLength(1);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'cobol' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Tout revoir' }));
-    expect(document.querySelectorAll('.poster')).toHaveLength(8);
-    fireEvent.click(screen.getByRole('button', { name: 'IA' }));
-    expect(document.querySelectorAll('.poster')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
+    expect(shown()).toHaveLength(10);
+    fireEvent.click(screen.getByRole('radio', { name: 'IA' }));
+    expect(shown()).toHaveLength(3);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Avec des places' }));
+    expect(shown()).toHaveLength(2);
+    expect(router.state.location.search).toBe('?type=IA&places=1');
   });
 
   it('montre autant de languettes que de places', async () => {
@@ -137,13 +143,13 @@ describe('mode visiteur', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Annonces' })).toBeTruthy();
     expect(document.title).toBe('Annonces, CampusConnect');
     await router.navigate('/projects/inconnu');
-    expect(await screen.findByText('Cette affiche n’est plus là', {}, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByText('Ce projet n’existe plus', {}, { timeout: 4000 })).toBeTruthy();
   });
 });
 
 describe('assistant', () => {
   const askFor = async (question: string) => {
-    fireEvent.click(await screen.findByRole('button', { name: 'Je cherche…' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Rechercher' }));
     fireEvent.change(screen.getByLabelText('Votre demande'), { target: { value: question } });
     fireEvent.click(screen.getByRole('button', { name: 'Chercher' }));
   };
@@ -172,6 +178,15 @@ describe('assistant', () => {
   });
 });
 
+describe('accueil public', () => {
+  it('ouvre en visiteur la fiche que l’on a choisie', async () => {
+    const router = await open('/', null);
+    fireEvent.click(await screen.findByRole('link', { name: 'Correcteur SQL pour les TD' }));
+    expect(await screen.findByRole('button', { name: 'Postuler' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/projects/correcteur-sql');
+  });
+});
+
 describe('entrée', () => {
   it("n'offre que la visite quand les comptes sont fermés", async () => {
     const router = await open('/projects/velobus', null);
@@ -191,7 +206,7 @@ describe('entrée', () => {
     fireEvent.change(await screen.findByLabelText('Adresse e-mail'), { target: { value: 'a@b.example' } });
     fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'un-long-secret' } });
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
-    expect(await screen.findByText('Le mur est nu')).toBeTruthy();
+    expect(await screen.findByText('Aucun projet pour l’instant')).toBeTruthy();
     expect(router.state.location.pathname).toBe('/projects');
     expect(requests).toContain('GET /api/v1/projects');
   });

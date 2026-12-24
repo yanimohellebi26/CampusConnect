@@ -9,6 +9,9 @@ export const month = date({ month: 'long' });
 export const longDate = date({ weekday: 'long', day: 'numeric', month: 'long' });
 export const shortDate = date({ day: 'numeric', month: 'long' });
 
+/** jeu. 31 déc. */
+export const compactDate = date({ weekday: 'short', day: 'numeric', month: 'short' });
+
 /** 18 h, 18 h 30 */
 export function time(iso: string): string {
   const value = new Date(iso);

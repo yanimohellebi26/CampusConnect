@@ -81,6 +81,44 @@ export function Loaded<T>({
   );
 }
 
+/** Pour les écrans refaits : attente avec la place réservée, panne avec relance, puis les données. */
+export function QueryState<T>({
+  query,
+  children,
+}: {
+  query: { data: T | undefined; error: Error | null; refetch: () => unknown };
+  children: (data: T) => ReactNode;
+}) {
+  if (query.data !== undefined) return <>{children(query.data)}</>;
+  if (query.error) {
+    return (
+      <Notice title="Le serveur n’a pas répondu" alert>
+        <p>{query.error.message}</p>
+        <button type="button" className="button" onClick={() => query.refetch()}>
+          Réessayer
+        </button>
+      </Notice>
+    );
+  }
+  return (
+    <div className="waiting" role="status">
+      <span className="sr-only">Chargement…</span>
+      {[0, 1, 2, 3].map((line) => (
+        <span key={line} className="waiting__line" />
+      ))}
+    </div>
+  );
+}
+
+export function Notice({ title, alert = false, children }: { title: string; alert?: boolean; children: ReactNode }) {
+  return (
+    <div className="notice" role={alert ? 'alert' : undefined}>
+      <h2>{title}</h2>
+      {children}
+    </div>
+  );
+}
+
 export function Empty({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="empty">

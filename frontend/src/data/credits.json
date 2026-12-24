@@ -1,0 +1,107 @@
+[
+  {
+    "file": "photos/accueil.webp",
+    "alt": "Des étudiants vus de dos en haut d’un amphi, avant le cours",
+    "title": "Université de Technologie de Compiègne - amphi cours magistral",
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Universit%C3%A9_de_Technologie_de_Compi%C3%A8gne_-_amphi_cours_magistral.jpg",
+    "note": "Redimensionnée."
+  },
+  {
+    "file": "photos/salles-libres.webp",
+    "alt": "Un amphi vide, avec ses rangées de bancs en bois",
+    "title": "Université d'Avignon Amphithéâtre Sainte-Marthe",
+    "author": "CamilleStromboni",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Universit%C3%A9_d%27Avignon_Amphith%C3%A9%C3%A2tre_Sainte-Marthe.jpg",
+    "note": "Redimensionnée."
+  },
+  {
+    "file": "photos/tarot-solo.webp",
+    "alt": "Des atouts d’un jeu de tarot ancien, numérotés de 1 à 10",
+    "title": "Print, playing-card (BM 1927,0720.2.1-78)",
+    "author": "B. P. Grimaud (éditeur), Chartier. Numérisation du British Museum",
+    "license": "Domaine public",
+    "page": "https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1927,0720.2.1-78).jpg",
+    "note": "Recadrée."
+  },
+  {
+    "file": "photos/partitions-fanfare.webp",
+    "alt": "Une fanfare étudiante sur scène, visages maquillés, avec soubassophones et caisse claire",
+    "title": "Concours des Fanfares des Beaux-Arts 2011 3",
+    "author": "Basili",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Concours_des_Fanfares_des_Beaux-Arts_2011_3.JPG",
+    "note": "Recadrée."
+  },
+  {
+    "file": "photos/robot-coupe.webp",
+    "alt": "Un petit robot en contreplaqué, câbles apparents, sur l’établi d’un atelier",
+    "title": "Robot sur un établi",
+    "author": "Image générée",
+    "license": "GPT Image 2.6, avec Higgsfield",
+    "note": "Ce n’est pas une photo : aucune image libre ne convenait."
+  },
+  {
+    "file": "photos/donjon-bu.webp",
+    "alt": "Capture du jeu : un personnage éclairé par sa lampe au milieu de rayonnages, deux fantômes dans le noir",
+    "title": "Roguelike Pack, Roguelike Indoor Pack et Tiny Dungeon",
+    "author": "Kenney",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://kenney.nl/assets",
+    "note": "Scène composée pour cette démo avec les tuiles de Kenney."
+  },
+  {
+    "file": "affiches/atelier-git.webp",
+    "alt": "Affiche : Réparer son historique Git",
+    "title": "Affiche « Réparer son historique Git »",
+    "author": "CampusConnect",
+    "license": "Composée avec Canva",
+    "note": "Événement inventé."
+  },
+  {
+    "file": "affiches/nuit-du-code-sur.webp",
+    "alt": "Affiche : La nuit du code sûr",
+    "title": "Affiche « La nuit du code sûr »",
+    "author": "CampusConnect",
+    "license": "Composée avec Canva",
+    "note": "Événement inventé. L’image de fond vient de Canva."
+  },
+  {
+    "file": "affiches/conference-ia.webp",
+    "alt": "Affiche : Ce que les modèles de langage ne savent pas",
+    "title": "Affiche « Ce que les modèles de langage ne savent pas »",
+    "author": "CampusConnect",
+    "license": "Composée avec Canva",
+    "note": "Événement inventé. L’image de fond vient de Canva."
+  },
+  {
+    "file": "affiches/cafe-stages.webp",
+    "alt": "Affiche : Café des stages",
+    "title": "Affiche « Café des stages »",
+    "author": "CampusConnect",
+    "license": "Composée avec Canva",
+    "note": "Événement inventé. L’image de fond vient de Canva."
+  },
+  {
+    "file": "affiches/jeu-48h.webp",
+    "alt": "Affiche : Game jam",
+    "title": "Affiche « Game jam »",
+    "author": "CampusConnect",
+    "license": "Composée avec Canva",
+    "note": "Événement inventé. L’image de fond vient de Canva."
+  },
+  {
+    "file": "affiches/soiree-jeux.webp",
+    "alt": "Affiche : Soirée jeux de société",
+    "title": "Affiche « Soirée jeux de société »",
+    "author": "CampusConnect",
+    "license": "Composée avec Canva",
+    "note": "Événement inventé. L’image de fond vient de Canva."
+  }
+]

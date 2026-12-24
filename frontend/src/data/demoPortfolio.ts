@@ -38,7 +38,7 @@ export const DEMO_PORTFOLIO: PortfolioData = {
     {
       id: 'stage-ecluse',
       role: 'Stagiaire développement backend',
-      company: 'Lanterne Fluviale',
+      company: 'Fluvéo Suivi',
       period: 'Mai à août 2026',
       location: 'Lyon',
       description: 'Une page de suivi pour les éclusiers, et les tests qui allaient avec.',

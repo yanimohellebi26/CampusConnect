@@ -6,7 +6,7 @@ import { VISITOR } from '../campus/demo';
 import { useSession } from '../campus/session';
 import { Avatar } from '../ui/Avatar';
 import { Field, FormError, usePageTitle } from '../ui/parts';
-import { useAccountsOpen } from './Landing';
+import { useAccountsOpen } from './Home';
 
 /** Retour à la page demandée, seulement si elle est sur ce site. */
 const safePath = (path: string | null) => (path && /^\/(?![/\\])/.test(path) ? path : '/dashboard');

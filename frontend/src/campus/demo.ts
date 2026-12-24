@@ -32,7 +32,7 @@ export const VISITOR: Me = {
   firstName: 'Sophie',
   lastName: 'Martin',
   headline: 'M1 informatique',
-  bio: 'Je code surtout en Python et en C#. Je cherche une équipe pour un projet de recherche d’information, et du monde pour finir le Donjon de la BU avant les partiels.',
+  bio: 'Je code surtout en Python et en C#. Je cherche une équipe pour un projet de recherche d’information, et deux personnes pour finir Donjon de la BU.',
   skills: ['Python', 'React', 'SQL', 'Godot', 'C#'],
   createdAt: '2025-09-01T09:00:00.000Z',
 };
@@ -45,6 +45,8 @@ const awa: Person = { id: 'awa', name: 'Awa Diop' };
 const lucas: Person = { id: 'lucas', name: 'Lucas Moreau' };
 const nora: Person = { id: 'nora', name: 'Nora Haddad' };
 const jules: Person = { id: 'jules', name: 'Jules Perrin' };
+const karim: Person = { id: 'karim', name: 'Karim Ziani' };
+const emma: Person = { id: 'emma', name: 'Emma Roche' };
 
 export function demoProjects(now = new Date()): Project[] {
   const base = { isMine: false, myApplication: null, applications: [], done: false };
@@ -53,9 +55,9 @@ export function demoProjects(now = new Date()): Project[] {
     {
       ...base,
       id: 'salles-libres',
-      title: 'La carte des salles libres',
+      title: 'Carte des salles libres',
       description:
-        'Trouver une salle vide entre deux cours sans faire trois étages. On croise l’emploi du temps public et les signalements des étudiants, et on affiche le résultat sur le plan du bâtiment B.\n\nLe serveur tourne, le plan est dessiné. Il manque quelqu’un pour l’interface et quelqu’un pour les tests.',
+        'Une page qui dit quelles salles du bâtiment B sont vides entre deux cours. On part de l’emploi du temps public, et les étudiants signalent quand une salle est occupée quand même.\n\nL’import et le serveur marchent. Le plan est dessiné mais pas cliquable.\n\nOn cherche quelqu’un qui connaît React pour l’interface et quelqu’un pour les tests. On travaille dessus le mercredi après-midi, en B12 en général.',
       category: 'Web',
       technologies: ['React', 'PostgreSQL', 'Python'],
       openPlaces: 2,
@@ -66,9 +68,9 @@ export function demoProjects(now = new Date()): Project[] {
     {
       ...base,
       id: 'correcteur-sql',
-      title: 'Le correcteur de SQL',
+      title: 'Correcteur SQL pour les TD',
       description:
-        'On rend un TD de bases de données, on attend deux semaines, on a oublié la question. Ce projet exécute la requête sur une petite base, compare le résultat attendu, puis un modèle de langage explique l’écart sans donner la réponse.\n\nIl nous faut une personne à l’aise avec React pour l’éditeur de requêtes.',
+        'On colle sa requête, le site l’exécute sur une petite base et compare avec le résultat attendu. Si c’est faux, un modèle de langage explique l’erreur sans donner la réponse.\n\nMarche déjà sur les TD 1 à 4 de L2. Il nous manque une personne en React pour l’éditeur de requêtes.',
       category: 'IA',
       technologies: ['Python', 'React', 'SQLite'],
       openPlaces: 1,
@@ -78,10 +80,23 @@ export function demoProjects(now = new Date()): Project[] {
     },
     {
       ...base,
+      id: 'robot-coupe',
+      title: 'Robot pour la Coupe de France de robotique',
+      description:
+        'L’équipe de l’an dernier est partie en stage, on repart à trois. Le châssis roule et l’asservissement est à peu près réglé, tout le reste est à faire : lidar, stratégie, bras pour attraper les éléments de jeu.\n\nPas besoin d’être bon en électronique. Il faut surtout pouvoir venir au FabLab le jeudi soir et quelques samedis jusqu’en mai.\n\nPlaces : une en programmation embarquée, une en vision, une en mécanique. Le budget est payé par le club, le déplacement aussi.',
+      category: 'Systèmes',
+      technologies: ['C++', 'STM32', 'ROS 2'],
+      openPlaces: 3,
+      createdAt: ago(now, 3, '12:35'),
+      author: karim,
+      members: [author(karim), { ...emma, role: 'Électronique' }, { ...lucas, role: 'Châssis' }],
+    },
+    {
+      ...base,
       id: 'donjon-bu',
       title: 'Donjon de la BU',
       description:
-        'Un jeu en vue de dessus : la bibliothèque a fermé, on vous a oublié dedans, et les rayonnages bougent la nuit. Douze salles jouables, une boucle de jeu qui tient.\n\nCherche une personne pour les sons et une pour les niveaux 13 à 20.',
+        'Jeu vidéo en 2D vu de dessus. On est enfermé dans la bibliothèque la nuit et les rayonnages changent de place. 12 salles jouables sur 20.\n\nOn cherche une personne pour les sons (il n’y en a aucun pour l’instant) et une pour les niveaux 13 à 20. Le but est de mettre une démo sur itch.io avant la fin du semestre.',
       category: 'Jeux',
       technologies: ['Godot', 'C#'],
       openPlaces: 2,
@@ -93,14 +108,14 @@ export function demoProjects(now = new Date()): Project[] {
         {
           id: 'candidature-nora',
           applicant: nora,
-          message: 'Je fais du son au conservatoire et j’ai déjà sonorisé un court métrage. Libre les mardis soir.',
+          message: 'Salut, je fais du son au conservatoire et j’ai déjà sonorisé un court métrage. Dispo le mardi soir.',
           status: 'PENDING',
           createdAt: ago(now, 1, '18:05'),
         },
         {
           id: 'candidature-jules',
           applicant: jules,
-          message: 'J’ai fini trois fois le jeu et j’ai déjà deux plans de salle sur papier quadrillé.',
+          message: 'Je veux bien faire des niveaux, j’ai testé la démo et j’ai deux idées de salles.',
           status: 'PENDING',
           createdAt: ago(now, 0, '09:15'),
         },
@@ -109,9 +124,9 @@ export function demoProjects(now = new Date()): Project[] {
     {
       ...base,
       id: 'tarot-solo',
-      title: 'Un robot qui joue au tarot',
+      title: 'IA qui joue au tarot',
       description:
-        'Apprentissage par renforcement sur le tarot à quatre joueurs, avec de l’information cachée et des annonces. L’agent bat le hasard ; il perd encore contre ma grand-mère.\n\nPlace ouverte pour quelqu’un qui aime les probabilités.',
+        'Apprentissage par renforcement sur le tarot à quatre joueurs. L’agent bat un joueur qui joue au hasard, mais pas encore un humain correct.\n\nJe cherche quelqu’un d’à l’aise en probabilités pour la partie information cachée.',
       category: 'IA',
       technologies: ['Python', 'PyTorch'],
       openPlaces: 1,
@@ -122,9 +137,9 @@ export function demoProjects(now = new Date()): Project[] {
     {
       ...base,
       id: 'velobus',
-      title: 'Vélobus du matin',
+      title: 'Vélobus gare-campus',
       description:
-        'Partir à plusieurs à vélo depuis la gare plutôt que seul dans le noir. L’application propose un point de rendez-vous, une heure et un meneur.\n\nOn cherche du monde sur Android, sur iOS et pour tester la carte en vrai.',
+        'Une appli pour faire le trajet de la gare au campus à vélo, en groupe. Elle donne un point de rendez-vous, une heure et la personne qui mène.\n\nOn a fait passer un questionnaire : 64 réponses, dont 41 personnes intéressées. Il faut maintenant l’appli.\n\nOn cherche quelqu’un sur Android, quelqu’un sur iOS et une personne pour vérifier la carte sur le terrain (il faut un vélo).',
       category: 'Mobile',
       technologies: ['React Native', 'Expo', 'OpenStreetMap'],
       openPlaces: 3,
@@ -134,10 +149,35 @@ export function demoProjects(now = new Date()): Project[] {
     },
     {
       ...base,
-      id: 'mini-noyau',
-      title: 'Un noyau en Rust, pour comprendre',
+      id: 'site-escalade',
+      title: 'Refaire le site du club d’escalade',
+      description: 'Le site actuel date de 2014 et personne n’a le mot de passe. Il faut 4 pages et un formulaire d’inscription.',
+      category: 'Web',
+      technologies: ['Astro'],
+      openPlaces: 1,
+      createdAt: ago(now, 11, '22:14'),
+      author: emma,
+      members: [author(emma)],
+    },
+    {
+      ...base,
+      id: 'partitions-fanfare',
+      title: 'Partitions en ligne pour la fanfare',
       description:
-        'Démarrage, mémoire paginée, ordonnanceur coopératif et un interpréteur de commandes qui sait dire bonjour. Chaque étape a son article dans le dépôt.\n\nL’équipe est complète ; les relectures restent bienvenues dans le salon entraide.',
+        'Une page web qui affiche la partition de chaque instrument sur téléphone ou tablette, pour arrêter les photocopies. Plus tard, on aimerait que les pages tournent toutes seules en écoutant le morceau.\n\nUne place pour quelqu’un qui a déjà fait du traitement du son, ou qui veut s’y mettre.',
+      category: 'Web',
+      technologies: ['Svelte', 'Web Audio'],
+      openPlaces: 1,
+      createdAt: ago(now, 12, '19:20'),
+      author: jules,
+      members: [author(jules)],
+    },
+    {
+      ...base,
+      id: 'mini-noyau',
+      title: 'Mini noyau en Rust',
+      description:
+        'On écrit un petit système d’exploitation pour comprendre le cours : démarrage, mémoire paginée, ordonnanceur coopératif, interpréteur de commandes. Chaque étape est expliquée dans le dépôt.\n\nL’équipe est complète, mais on veut bien des relectures.',
       category: 'Systèmes',
       technologies: ['Rust', 'QEMU'],
       openPlaces: 0,
@@ -148,9 +188,9 @@ export function demoProjects(now = new Date()): Project[] {
     {
       ...base,
       id: 'annales-cherchables',
-      title: 'Annales cherchables',
+      title: 'Recherche dans les annales',
       description:
-        'Dix ans de sujets scannés de travers, passés à la reconnaissance de texte puis indexés. On tape « arbre AVL » et on obtient les exercices, pas les fichiers.\n\nTerminé, utilisé par la promo, et à reprendre par qui veut l’an prochain.',
+        'Dix ans de sujets d’examen scannés, passés à la reconnaissance de texte puis indexés. On tape « arbre AVL » et on tombe sur les exercices.\n\nProjet terminé, la promo s’en sert. Si quelqu’un veut le reprendre l’an prochain, écrivez-moi.',
       category: 'IA',
       technologies: ['Python', 'Tesseract', 'SQLite'],
       openPlaces: 0,
@@ -159,19 +199,6 @@ export function demoProjects(now = new Date()): Project[] {
       author: nora,
       members: [author(nora), { ...sophie, role: 'Recherche' }],
       myApplication: { id: 'candidature-sophie', status: 'ACCEPTED' },
-    },
-    {
-      ...base,
-      id: 'partitions-fanfare',
-      title: 'Partitions pour la fanfare',
-      description:
-        'La fanfare de l’école répète avec des photocopies de photocopies. Une page web qui affiche la bonne partition pour chaque instrument et tourne les pages en écoutant le morceau.\n\nUne place pour quelqu’un que le traitement du son amuse.',
-      category: 'Web',
-      technologies: ['Svelte', 'Web Audio'],
-      openPlaces: 1,
-      createdAt: ago(now, 12, '19:20'),
-      author: jules,
-      members: [author(jules)],
     },
   ];
 }
@@ -185,10 +212,22 @@ export function demoEvents(now = new Date()): CampusEvent[] {
   return [
     {
       ...base,
+      id: 'foot-salle',
+      title: 'Foot en salle, il manque 2 joueurs',
+      description: 'Match tranquille à cinq contre cinq, tous niveaux. Prenez des chaussures à semelles claires.',
+      category: 'Rencontre',
+      location: 'Gymnase',
+      ...slot(next(now, 1, 2), '20:00', '21:30'),
+      capacity: 10,
+      registered: 8,
+      organizer: karim,
+    },
+    {
+      ...base,
       id: 'atelier-git',
       title: 'Réparer son historique Git',
       description:
-        'Deux heures pour casser un dépôt exprès, puis le remettre droit : reset, reflog, rebase. Venez avec un ordinateur et un dépôt dont vous avez honte.',
+        'On casse un dépôt exprès et on le répare avec reset, reflog et rebase. Venez avec votre ordinateur, et votre propre dépôt si vous avez un problème dessus.',
       category: 'Atelier',
       location: 'B203',
       ...slot(next(now, 2, 4), '18:00', '20:00'),
@@ -201,7 +240,7 @@ export function demoEvents(now = new Date()): CampusEvent[] {
       id: 'nuit-du-code-sur',
       title: 'La nuit du code sûr',
       description:
-        'Des équipes de trois, une application pleine de trous, douze heures pour les trouver et les reboucher. Débutants acceptés : une équipe de M2 passe dans les rangs.',
+        'CTF de sécurité par équipes de trois : une application avec des failles, douze heures pour les trouver et les corriger. Débutants acceptés, des M2 passent aider. On commande des pizzas vers minuit.',
       category: 'Hackathon',
       location: 'Hall du bâtiment A',
       ...slot(next(now, 6, 5), '19:00', '07:00', 1),
@@ -214,7 +253,7 @@ export function demoEvents(now = new Date()): CampusEvent[] {
       id: 'conference-ia',
       title: 'Ce que les modèles de langage ne savent pas',
       description:
-        'Pourquoi un modèle invente une source, comment le mesurer, et ce que change une recherche documentaire. Une heure d’exposé, une heure de questions.',
+        'Pourquoi un modèle invente des sources, comment on le mesure, et ce que la recherche documentaire y change. Une heure d’exposé puis des questions.',
       category: 'Conférence',
       location: 'Amphi Ada',
       ...slot(next(now, 9, 2), '17:30', '19:30'),
@@ -224,10 +263,22 @@ export function demoEvents(now = new Date()): CampusEvent[] {
     },
     {
       ...base,
+      id: 'soiree-jeux',
+      title: 'Soirée jeux de société',
+      description: 'Au foyer à partir de 19 h. Il y a une vingtaine de jeux sur place, ramenez les vôtres. Crêpes à 1 €.',
+      category: 'Rencontre',
+      location: 'Foyer étudiant',
+      ...slot(next(now, 10, 4), '19:00', '23:00'),
+      capacity: 60,
+      registered: 27,
+      organizer: emma,
+    },
+    {
+      ...base,
       id: 'atelier-react',
       title: 'React sans useEffect partout',
       description:
-        'On reprend une page réelle et on retire les effets inutiles, un par un. Il faut avoir déjà écrit un composant.',
+        'On reprend une vraie page et on enlève les effets inutiles un par un. Il faut avoir déjà écrit un composant.',
       category: 'Atelier',
       location: 'C110',
       ...slot(next(now, 13, 3), '14:00', '17:00'),
@@ -240,7 +291,7 @@ export function demoEvents(now = new Date()): CampusEvent[] {
       id: 'cafe-stages',
       title: 'Café des stages',
       description:
-        'Six étudiants de M2 racontent leur stage sans présentation ni diapositives. Le café est offert, les questions sur le salaire aussi.',
+        'Six étudiants de M2 racontent leur stage et répondent aux questions, salaire compris. Café offert.',
       category: 'Rencontre',
       location: 'Cafétéria',
       ...slot(next(now, 16, 1), '12:15', '13:45'),
@@ -251,9 +302,9 @@ export function demoEvents(now = new Date()): CampusEvent[] {
     {
       ...base,
       id: 'jeu-48h',
-      title: 'Un jeu en 48 heures',
+      title: 'Game jam, un jeu en 48 heures',
       description:
-        'Le thème tombe le vendredi à 18 h, on joue à tout le dimanche soir. Seul ou à quatre au plus, tous les moteurs sont permis.',
+        'Le thème est donné le vendredi à 18 h et on joue à tous les jeux le dimanche soir. Seul ou à quatre maximum, tous les moteurs sont permis.',
       category: 'Hackathon',
       location: 'FabLab',
       ...slot(next(now, 23, 5), '18:00', '18:00', 2),
@@ -384,7 +435,7 @@ export function demoOffers(now = new Date()): Offer[] {
     {
       id: 'offre-lanterne',
       title: 'Développement backend',
-      company: 'Lanterne Fluviale',
+      company: 'Fluvéo Suivi',
       kind: 'Stage',
       city: 'Lyon',
       duration: '6 mois',
@@ -397,7 +448,7 @@ export function demoOffers(now = new Date()): Offer[] {
     {
       id: 'offre-potager',
       title: 'Données et prévision',
-      company: 'Nuage Potager',
+      company: 'Agriserre Ouest',
       kind: 'Alternance',
       city: 'Rennes',
       duration: '12 mois',
@@ -410,7 +461,7 @@ export function demoOffers(now = new Date()): Offer[] {
     {
       id: 'offre-brique',
       title: 'Interface web',
-      company: 'Brique & Fil',
+      company: 'Kubelin Meubles',
       kind: 'Stage',
       city: 'Lille',
       duration: '4 mois',
@@ -465,7 +516,7 @@ export function demoReviews(now = new Date()): Review[] {
     },
     {
       id: 'retour-brique',
-      company: 'Brique & Fil',
+      company: 'Kubelin Meubles',
       position: 'Stage, interface web',
       period: `Mai à août ${summer}`,
       text: 'Petite équipe, code en production dès la deuxième semaine. Il faut aimer poser des questions.',
@@ -475,7 +526,7 @@ export function demoReviews(now = new Date()): Review[] {
     },
     {
       id: 'retour-lanterne',
-      company: 'Lanterne Fluviale',
+      company: 'Fluvéo Suivi',
       position: 'Stage, développement backend',
       period: `Mars à août ${summer}`,
       text: 'On apprend vite ce que veut dire « le service ne doit pas tomber » quand un bateau attend devant l’écluse.',
