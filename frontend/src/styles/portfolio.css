@@ -1,0 +1,503 @@
+/*
+ * Les cinq styles de portfolio. Chacun se règle sur la largeur de sa boîte, pas sur celle de l'écran :
+ * l'aperçu du générateur et la page seule suivent les mêmes règles.
+ */
+.pf {
+  container-type: inline-size;
+  position: relative;
+  min-height: 100dvh;
+  font: 400 1.06rem/1.55 'Archivo Variable', 'Archivo', Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+.studio__frame .pf {
+  min-height: 100%;
+}
+.pf__bio {
+  white-space: pre-line;
+  text-wrap: pretty;
+  max-width: 58ch;
+}
+.pf__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.pf__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-weight: 620;
+  text-underline-offset: 4px;
+}
+.pf__links svg {
+  flex: none;
+}
+/* Une longue adresse passe à la ligne au lieu d'élargir la page. */
+.pf :is(header, section, aside, .pf__about, .pf__in, .pf__pair) > * {
+  min-width: 0;
+}
+.pf__links :is(li, a) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pf__in,
+.pf header,
+.pf__about {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf article {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.pf article > a {
+  font-weight: 640;
+  text-underline-offset: 4px;
+}
+.pf__tools {
+  font-weight: 640;
+}
+.pf__skills ul {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* ---------- Minimal ---------- */
+
+.pf--minimal {
+  background: #fff;
+  color: #191919;
+}
+.pf--minimal .pf__in {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: clamp(40px, 9cqi, 110px) clamp(20px, 5cqi, 48px);
+  display: grid;
+  gap: clamp(44px, 7cqi, 84px);
+}
+.pf--minimal header {
+  display: grid;
+  gap: 18px;
+}
+.pf--minimal h1 {
+  font-weight: 340;
+  font-stretch: 112%;
+  font-size: clamp(2.6rem, 9.5cqi, 6.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
+}
+.pf--minimal .pf__job {
+  font-size: 1.35rem;
+}
+.pf--minimal .pf__bio {
+  color: #505050;
+}
+.pf--minimal h2 {
+  font-weight: 400;
+  font-size: 1.06rem;
+  color: #666;
+}
+.pf--minimal h3 {
+  font-weight: 640;
+  font-size: 1.32rem;
+  line-height: 1.25;
+}
+.pf--minimal section {
+  display: grid;
+  gap: 18px;
+}
+.pf--minimal section > div {
+  display: grid;
+  gap: 36px;
+}
+.pf--minimal :is(.pf__period, .pf__place, article p) {
+  color: #505050;
+}
+.pf--minimal .pf__skills ul {
+  gap: 4px 26px;
+  font-size: 1.32rem;
+}
+@container (min-width: 720px) {
+  .pf--minimal header,
+  .pf--minimal section {
+    padding-left: 0;
+  }
+  .pf--minimal section {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+}
+
+/* ---------- Sombre ---------- */
+
+.pf--dark {
+  background: #12264a;
+  color: #f2f5fa;
+}
+.pf--dark .pf__in {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(36px, 7cqi, 80px) clamp(20px, 5cqi, 56px);
+  display: grid;
+  gap: clamp(44px, 6cqi, 72px);
+}
+.pf--dark header {
+  display: grid;
+  gap: 28px;
+}
+.pf--dark header > div {
+  display: grid;
+  gap: 14px;
+}
+.pf--dark h1 {
+  font-weight: 700;
+  font-size: clamp(2.4rem, 7cqi, 4.6rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+.pf--dark .pf__job {
+  font-size: 1.4rem;
+  font-weight: 640;
+  color: #ffcb74;
+}
+.pf--dark .pf__links a {
+  color: #fff;
+}
+.pf--dark h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.pf--dark .pf__projects > div {
+  display: grid;
+  gap: 18px;
+}
+.pf--dark .pf__projects article {
+  border-top: 1px solid #35507f;
+  padding: 18px 0 12px;
+  gap: 8px;
+}
+.pf--dark .pf__projects h3 {
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pf--dark .pf__projects p:not(.pf__tools) {
+  color: #bccae2;
+}
+.pf--dark .pf__path > div {
+  display: grid;
+  gap: 28px;
+}
+.pf--dark .pf__path h3 {
+  font-size: 1.16rem;
+  font-weight: 700;
+}
+.pf--dark :is(.pf__period, .pf__place, .pf__path article div > p) {
+  color: #bccae2;
+}
+.pf--dark .pf__pair {
+  display: grid;
+  gap: 48px;
+}
+.pf--dark .pf__skills ul {
+  gap: 4px 26px;
+  font-size: 1.16rem;
+}
+@container (min-width: 760px) {
+  .pf--dark .pf__projects > div {
+    gap: 48px;
+  }
+  .pf--dark .pf__projects > div,
+  .pf--dark .pf__pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Coloré ---------- */
+
+.pf--colorful {
+  display: flex;
+  flex-wrap: wrap;
+  background: #f7efe0;
+  color: #1d1a2b;
+}
+.pf--colorful > * {
+  width: 100%;
+}
+.pf--colorful > * {
+  padding: clamp(28px, 5cqi, 56px) clamp(22px, 5cqi, 56px);
+}
+.pf--colorful header {
+  background: #c53216;
+  color: #fff;
+  display: grid;
+  gap: 20px;
+  align-content: end;
+}
+.pf--colorful h1 {
+  font-weight: 860;
+  font-stretch: 125%;
+  font-size: clamp(2.3rem, 8.4cqi, 6.2rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.pf--colorful .pf__job {
+  font-size: 1.4rem;
+  font-weight: 640;
+}
+.pf--colorful .pf__about {
+  background: #f7efe0;
+  display: grid;
+  gap: 18px;
+  font-size: 1.22rem;
+}
+.pf--colorful h2 {
+  font-weight: 820;
+  font-stretch: 118%;
+  font-size: clamp(1.6rem, 4cqi, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin-bottom: 24px;
+}
+.pf--colorful h3 {
+  font-size: 1.32rem;
+  font-weight: 760;
+  line-height: 1.2;
+}
+.pf--colorful section > div {
+  display: grid;
+  gap: 30px;
+}
+.pf--colorful .pf__projects {
+  background: #0b6349;
+  color: #fff;
+}
+.pf--colorful .pf__path {
+  background: #ffcf33;
+}
+.pf--colorful .pf__path + .pf__path {
+  background: #a9cdf2;
+}
+.pf--colorful .pf__period {
+  font-weight: 680;
+}
+.pf--colorful .pf__skills {
+  background: #1d1a2b;
+  color: #fff;
+}
+.pf--colorful .pf__skills ul {
+  gap: 4px 28px;
+  font-size: clamp(1.5rem, 4cqi, 2.4rem);
+  font-weight: 760;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+}
+@container (min-width: 760px) {
+  .pf--colorful > * {
+    width: 50%;
+  }
+  .pf--colorful header {
+    min-height: 380px;
+  }
+  .pf--colorful header,
+  .pf--colorful .pf__about,
+  .pf--colorful .pf__projects,
+  .pf--colorful .pf__skills {
+    width: 100%;
+  }
+  .pf--colorful .pf__projects > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 44px;
+  }
+  .pf--colorful .pf__path {
+    min-height: 420px;
+  }
+}
+
+/* ---------- Classique ---------- */
+
+.pf--professional {
+  background: #fff;
+  color: #22303f;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.pf--professional aside {
+  background: #17324d;
+  color: #fff;
+  padding: 32px clamp(20px, 5cqi, 32px);
+  display: grid;
+  gap: 26px;
+  align-content: start;
+}
+.pf--professional .pf__initials {
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #9db8d3;
+  border-radius: 50%;
+  font-size: 2rem;
+}
+.pf--professional .pf__links {
+  display: grid;
+}
+.pf--professional .pf__links a {
+  font-weight: 400;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.pf--professional .pf__skills ul {
+  display: grid;
+  gap: 5px;
+}
+.pf--professional aside h2 {
+  color: #fff;
+  border-color: #5d7f9f;
+}
+.pf--professional .pf__in {
+  max-width: 800px;
+  padding: clamp(32px, 6cqi, 72px) clamp(20px, 6cqi, 72px);
+  display: grid;
+  gap: 40px;
+}
+.pf--professional h1 {
+  font-weight: 400;
+  font-size: clamp(2.3rem, 6cqi, 3.7rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #17324d;
+}
+.pf--professional .pf__job {
+  font-size: 1.3rem;
+  font-style: italic;
+  margin: 4px 0 16px;
+}
+.pf--professional h2 {
+  font-weight: 400;
+  font-size: 1.42rem;
+  color: #17324d;
+  padding-bottom: 7px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #a6b7c7;
+}
+.pf--professional h3 {
+  font-size: 1.12rem;
+}
+.pf--professional section > div {
+  display: grid;
+  gap: 24px;
+}
+.pf--professional .pf__place,
+.pf--professional .pf__period {
+  font-style: italic;
+  color: #4d5e6f;
+}
+.pf--professional .pf__tools {
+  font-weight: 400;
+  color: #4d5e6f;
+}
+@container (max-width: 759px) {
+  .pf--professional .pf__initials {
+    display: none;
+  }
+}
+@container (min-width: 760px) {
+  .pf--professional aside {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 310px;
+    padding-top: 72px;
+  }
+  .pf--professional .pf__in {
+    margin-left: 310px;
+  }
+  .pf--professional .pf__path article {
+    grid-template-columns: 1fr 160px;
+    gap: 20px;
+  }
+  .pf--professional .pf__period {
+    order: 2;
+    text-align: right;
+  }
+}
+
+/* ---------- Verre ---------- */
+
+.pf--glass {
+  background: #0b2f35;
+  color: #0b2f35;
+  overflow: hidden;
+}
+.pf__window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pf--glass .pf__in {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(28px, 7cqi, 84px) clamp(16px, 5cqi, 48px);
+  display: grid;
+  gap: 22px;
+}
+.pf--glass :is(header, section) {
+  padding: clamp(22px, 4.4cqi, 44px);
+  background: rgb(250 253 252 / 0.95);
+  border-radius: 4px;
+}
+.pf--glass header {
+  display: grid;
+  gap: 14px;
+}
+.pf--glass h1 {
+  font-weight: 760;
+  font-stretch: 86%;
+  font-size: clamp(2.5rem, 8.6cqi, 5.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+.pf--glass .pf__job {
+  font-size: 1.36rem;
+  font-weight: 620;
+}
+.pf--glass h2 {
+  font-weight: 740;
+  font-stretch: 90%;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  margin-bottom: 18px;
+}
+.pf--glass h3 {
+  font-weight: 740;
+  font-size: 1.18rem;
+  line-height: 1.25;
+}
+.pf--glass section > div {
+  display: grid;
+  gap: 26px;
+}
+.pf--glass .pf__period {
+  color: #35595f;
+}
+.pf--glass .pf__skills ul {
+  gap: 4px 26px;
+  font-size: 1.16rem;
+}
+@container (min-width: 760px) {
+  .pf--glass .pf__in {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pf--glass :is(header, .pf__projects, .pf__skills) {
+    grid-column: 1 / -1;
+  }
+  .pf--glass .pf__projects > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+}

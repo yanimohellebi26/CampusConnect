@@ -1,4 +1,5 @@
-import '../index.css';
+import '@fontsource-variable/archivo/standard.css';
+import '../styles/portfolio.css';
 import { PortfolioColorful } from './PortfolioColorful';
 import { PortfolioDark } from './PortfolioDark';
 import { PortfolioGlass } from './PortfolioGlass';

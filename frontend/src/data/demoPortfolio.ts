@@ -22,7 +22,7 @@ export const DEMO_PORTFOLIO: PortfolioData = {
       title: 'Donjon de la BU',
       category: 'Jeu vidéo',
       description:
-        'La bibliothèque a fermé, les rayonnages bougent la nuit. Douze salles jouables, écrites à deux : je fais le code et les niveaux.',
+        'La bibliothèque a fermé, les rayonnages bougent la nuit. Douze salles jouables, écrites à deux : je fais le code et les niveaux.',
       technologies: ['Godot', 'C#'],
     },
     {
@@ -38,7 +38,7 @@ export const DEMO_PORTFOLIO: PortfolioData = {
     {
       id: 'stage-ecluse',
       role: 'Stagiaire développement backend',
-      company: 'Lanterne Fluviale',
+      company: 'Fluvéo Suivi',
       period: 'Mai à août 2026',
       location: 'Lyon',
       description: 'Une page de suivi pour les éclusiers, et les tests qui allaient avec.',
@@ -48,11 +48,11 @@ export const DEMO_PORTFOLIO: PortfolioData = {
       role: 'Tutrice en algorithmique',
       company: 'Département informatique',
       period: '2025 et 2026',
-      description: 'Deux heures par semaine avec des L1 : les boucles, puis la récursivité.',
+      description: 'Deux heures par semaine avec des L1 : les boucles, puis la récursivité.',
     },
   ],
   education: [
-    { degree: 'Master informatique, première année', school: 'Université fictive du Panneau', period: 'Depuis 2026' },
-    { degree: 'Licence informatique', school: 'Université fictive du Panneau', period: '2023 à 2026' },
+    { degree: 'Master informatique, première année', school: 'Université fictive', period: 'Depuis 2026' },
+    { degree: 'Licence informatique', school: 'Université fictive', period: '2023 à 2026' },
   ],
 };

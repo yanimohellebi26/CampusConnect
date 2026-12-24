@@ -1,26 +1,41 @@
 # Campus Connect
 
+> **In English.** A web app for university students: find a team for a project, see what is on this week, look for an internship, reread course notes.<br>
+> **Try it:** [campusconnect-tawny-six.vercel.app](https://campusconnect-tawny-six.vercel.app), button "Explorer en visiteur". No sign-up; the interface is in French.<br>
+> **How it is built:** React 18 and TypeScript, a NestJS 11 API with Prisma on PostgreSQL. One data interface serves both visitors (browser storage) and accounts (API).<br>
+> **Search:** Gemini calls search tools, then the server drops any item those tools did not return. Without the model, a keyword search takes over and the page says so.<br>
+> **Measured:** on 15 held-out requests, the first result was right 10/12 and 12/12 times in two runs, against 10/12 for keyword search, and off-topic requests were refused 3/3 against 2/3.<br>
+> **Limits:** a small test set, invented people and companies, no e-mail verification, no real-time messages.
+
 [![CI](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/CampusConnect/actions/workflows/ci.yml)
 
 **Démo en ligne : [campusconnect-tawny-six.vercel.app](https://campusconnect-tawny-six.vercel.app)**, bouton « Explorer en visiteur », sans inscription.
 
-Le panneau d'affichage d'une fac, en ligne. Des projets y cherchent du monde, des ateliers et des stages s'y annoncent, des fiches de cours y restent accrochées. Chaque affiche porte des languettes à détacher, une par place restante : en arracher une, c'est postuler ou s'inscrire.
+Un site pour les étudiants d'un campus : trouver une équipe pour un projet, voir ce qui se passe cette semaine, chercher un stage ou une alternance, relire une fiche de cours.
 
-![Le panneau : projets, agenda et annonces sur trois papiers, avec leurs languettes](docs/images/panneau.webp)
+![Accueil : une photo d'amphi, les affiches des prochains événements, puis les projets et les stages](docs/images/accueil.webp)
 
-| Agenda, une languette arrachée | Assistant | Projet, sur téléphone |
+| Projets | Agenda |
+|---|---|
+| ![Liste des projets avec les filtres par domaine, techno et places](docs/images/projets.webp) | ![Agenda : filtres, calendrier et événements à venir](docs/images/agenda.webp) |
+| **Stages et alternances** | **Salons** |
+| ![Offres de stage avec les filtres par contrat et par ville](docs/images/stages.webp) | ![Un salon de discussion, avec un projet cité dans un message](docs/images/salons.webp) |
+
+Sur téléphone :
+
+| Fiche d'un projet | Agenda | Portfolio |
 |---|---|---|
-| ![Une languette « je viens » se détache de l'affiche d'un atelier](docs/images/languette.webp) | ![L'assistant répond avec deux projets du panneau](docs/images/assistant.webp) | ![Affiche d'un projet et formulaire de candidature sur mobile](docs/images/mobile.webp) |
+| ![Fiche du robot : photo, places restantes et bouton Postuler](docs/images/projet-mobile.webp) | ![Agenda sur téléphone](docs/images/agenda-mobile.webp) | ![Un portfolio avec le thème Coloré](docs/images/portfolio-mobile.webp) |
 
-*Captures du 23/12/2026, en mode visiteur. Personnes, entreprises et projets sont inventés ; les dates se calculent à partir du jour de la visite.*
+*Captures du 24/12/2026, en mode visiteur. Personnes, entreprises et projets sont inventés ; les dates se calculent à partir du jour de la visite.*
 
 ## Ce qui marche
 
 | Partie | État |
 |---|---|
 | Mode visiteur | Tout le parcours sans compte : postuler, accepter une candidature, s'inscrire, créer un projet ou un événement, écrire dans un salon. Les changements restent dans le `localStorage` du navigateur. |
-| Comptes et API | API NestJS 11 et Prisma 6 sur PostgreSQL : comptes, projets et candidatures, événements et inscriptions, salons. Même interface que le mode visiteur. **Les comptes ne sont pas encore ouverts sur la démo en ligne**, faute de base de données reliée ; la page d'entrée le dit. |
-| Assistant | « Je cherche… » : Gemini choisit parmi les affiches du panneau. Sans clé, en panne ou au-delà de la limite, une recherche par mots prend le relais et l'interface l'annonce. |
+| Comptes et API | API NestJS 11 et Prisma 6 sur PostgreSQL : comptes, projets et candidatures, événements et inscriptions, salons. Même interface que le mode visiteur. Les comptes sont ouverts sur la démo en ligne. Sans base de données reliée, la page d'entrée le dit et ne propose que le mode visiteur. |
+| Assistant | Le bouton « Rechercher » : Gemini choisit parmi les fiches du site. Sans clé, en panne ou au-delà de la limite, une recherche par mots prend le relais et l'interface l'annonce. |
 | Annonces et cours | Offres, retours de stage et fiches de cours sont des exemples écrits dans le code, y compris pour un compte. |
 | Portfolio | Un générateur à cinq thèmes, avec aperçu et export JSON. Rien n'est publié. |
 
@@ -32,7 +47,7 @@ Pas fait : vérification de l'adresse e-mail, envoi de fichiers, publication d'a
 flowchart LR
     U([Navigateur])
     subgraph FE["frontend/ : React 18, Vite, TanStack Query"]
-        UI["Pages et affiches"]
+        UI["Pages"]
         SRC{"CampusSource"}
         VIS["visitorSource<br/>localStorage"]
         APIC["apiSource<br/>cookie de session"]
@@ -44,7 +59,7 @@ flowchart LR
     U --> UI --> SRC
     SRC -- visiteur --> VIS
     SRC -- compte --> APIC --> V1 --> PG[("PostgreSQL<br/>Prisma 6")]
-    UI -- "Je cherche…" --> AS --> G["Gemini<br/>appel d'outils"]
+    UI -- "Rechercher" --> AS --> G["Gemini<br/>appel d'outils"]
 ```
 
 Les pages ne connaissent qu'une interface, `CampusSource`. Elle a deux réalisations, l'une dans le navigateur, l'autre au-dessus de l'API : le visiteur et le membre voient les mêmes écrans.
@@ -52,7 +67,7 @@ Les pages ne connaissent qu'une interface, `CampusSource`. Elle a deux réalisat
 ```
 frontend/
 ├── src/campus/     données : types, source visiteur, source API, session, catalogue
-├── src/ui/         affiche, languettes, mur, assistant, coque de l'application
+├── src/ui/         en-tête, filtres, lignes de projet et d'événement, recherche, attente et erreurs
 ├── src/pages/      écrans et thèmes de portfolio
 ├── server/         assistant : outils du modèle, limites, repli
 ├── api/            fonctions Vercel
@@ -82,6 +97,8 @@ Deux jeux de demandes annotées à la main, comparés à la recherche par mots s
 | | Assistant, deux passages | 10/12 et 12/12 | 0,76 et 0,94 | 3/3 et 3/3 |
 
 La consigne du modèle a été ajustée en regardant le premier jeu : son score est donc optimiste. Le second a été écrit avant les mesures et n'a rien réglé, mais il est petit, et le modèle ne répond pas toujours pareil : d'un passage à l'autre, deux demandes sur douze changent de résultat. Au pire passage, l'assistant n'y trouve pas plus souvent la bonne première fiche que la recherche par mots ; il rend moins de fiches en trop et refuse mieux. Réponse médiane entre 1,4 et 1,7 s. Détail du second passage, demande par demande, dans [`frontend/eval`](frontend/eval).
+
+Les textes des projets et des événements de démonstration ont été réécrits le 24/12/2026, avec deux projets et deux événements de plus. Ces scores datent d'avant et n'ont pas été remesurés.
 
 ## Installation
 
@@ -118,7 +135,7 @@ npm run eval -- --controle          # le jeu de contrôle
 ```
 
 - **API, 22 tests** : deux comptes, de l'inscription à la candidature acceptée ; un tiers reçoit 403 ; la dernière place n'est jamais donnée deux fois.
-- **Interface, 39 tests** : le parcours visiteur complet n'envoie aucune requête ; languettes, filtres, états vides, ouverture d'un compte, session expirée ; l'assistant avec un modèle simulé qui invente des identifiants, dépasse la limite ou ne répond pas ; les cinq thèmes.
+- **Interface, 42 tests** : le parcours visiteur complet n'envoie aucune requête ; inscriptions, filtres, états vides, ouverture d'un compte, session expirée ; l'assistant avec un modèle simulé qui invente des identifiants, dépasse la limite ou ne répond pas ; les cinq thèmes.
 
 La [CI](.github/workflows/ci.yml) rejoue ces tests à chaque push, avec PostgreSQL, puis cherche des secrets dans tout l'historique avec gitleaks.
 
@@ -132,4 +149,4 @@ Le [wiki produit](docs/wiki/index.md) et la [spécification](docs/full-spec.md) 
 
 ## Licence
 
-[MIT](LICENSE). Polices Archivo et Courier Prime (licence OFL) ; icônes [Lucide](https://lucide.dev) (ISC) ; les thèmes de portfolio utilisent trois composants de [shadcn/ui](https://ui.shadcn.com) (MIT).
+[MIT](LICENSE). Polices Schibsted Grotesk et Archivo (licence OFL) ; icônes [Lucide](https://lucide.dev) (ISC) ; photos, affiches et images de projets : auteurs et licences dans [`frontend/src/data/credits.json`](frontend/src/data/credits.json) et sur la page `/credits`.

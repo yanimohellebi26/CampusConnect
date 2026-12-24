@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DEMO_PORTFOLIO } from '../data/demoPortfolio';
-import { Empty, usePageTitle } from '../ui/parts';
+import { Notice, usePageTitle } from '../ui/parts';
+import { BarePage } from '../ui/Screens';
 import { PORTFOLIO_THEMES } from './portfolioThemes';
 
 /** /portfolio/sophie-martin compare les cinq thèmes ; /portfolio/sophie-martin/dark montre la page seule. */
@@ -14,33 +15,37 @@ export function PortfolioShowcase() {
 
   if (!exists) {
     return (
-      <div className="app">
-        <main className="page page--narrow">
-          <Empty title="Aucun portfolio à cette adresse">
-            <p>Le seul portfolio publié ici est celui de la démonstration.</p>
-            <Link className="btn" to="/portfolio/sophie-martin">
-              Voir l’exemple
-            </Link>
-          </Empty>
-        </main>
-      </div>
+      <BarePage>
+        <Notice title="Aucun portfolio à cette adresse" level={1}>
+          <p>Il n’y a que celui de la démonstration.</p>
+          <Link className="button" to="/portfolio/sophie-martin">
+            Voir l’exemple
+          </Link>
+        </Notice>
+      </BarePage>
     );
   }
-  if (theme) return <shown.Theme />;
+  if (theme) {
+    return (
+      <main>
+        <shown.Theme />
+      </main>
+    );
+  }
 
   return (
-    <>
-      <div className="theme-bar">
-        <div className="theme-bar__in">
-          <Link className="wordmark" to="/">
+    <div className="site">
+      <header className="head">
+        <div className="head__in head__in--themes">
+          <Link className="brand" to="/">
             CampusConnect
           </Link>
-          <div className="chips">
+          <div className="styles" role="group" aria-label="Style de la page">
             {PORTFOLIO_THEMES.map(({ id, name }) => (
               <button
                 key={id}
                 type="button"
-                className="chip"
+                className="style"
                 aria-pressed={id === selected}
                 onClick={() => setSelected(id)}
               >
@@ -48,14 +53,14 @@ export function PortfolioShowcase() {
               </button>
             ))}
           </div>
-          <Link className="link" to={`/portfolio/${username}/${selected}`}>
+          <Link className="head__login" to={`/portfolio/${username}/${selected}`}>
             La page seule
           </Link>
         </div>
-      </div>
-      <div className="preview">
+      </header>
+      <main className="site__main">
         <shown.Theme />
-      </div>
-    </>
+      </main>
+    </div>
   );
 }

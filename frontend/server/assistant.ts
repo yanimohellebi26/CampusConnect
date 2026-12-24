@@ -12,8 +12,8 @@ const MAX_ROUNDS = 4;
 const MAX_RESULTS = 8;
 const MAX_CARDS = 4;
 export const OFF_TOPIC =
-  'Je ne réponds qu’à partir du panneau : projets, événements, fiches de cours et annonces du campus. Que cherchez-vous de ce côté ?';
-const NOTHING = 'Rien sur le panneau ne répond à cette demande pour le moment.';
+  'Je ne connais que ce site : projets, événements, fiches de cours et annonces du campus. Que cherchez-vous de ce côté ?';
+const NOTHING = 'Aucune fiche ne répond à cette demande pour le moment.';
 
 const SYSTEM = `Tu es l'assistant de Campus Connect, le panneau d'affichage en ligne d'une fac d'informatique. Tu aides un étudiant à trouver des fiches existantes.
 

@@ -4,9 +4,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './campus/queries';
 import { useSession } from './campus/session';
 import { Announcements } from './pages/Announcements';
-import { Board } from './pages/Board';
+import { Credits } from './pages/Credits';
 import { Events, NewEvent } from './pages/Events';
-import { Landing } from './pages/Landing';
+import { Dashboard, Landing } from './pages/Home';
 import { Login } from './pages/Login';
 import { Profile } from './pages/Profile';
 import { ProjectDetail } from './pages/ProjectDetail';
@@ -14,15 +14,17 @@ import { EditProject, NewProject } from './pages/ProjectForm';
 import { Projects } from './pages/Projects';
 import { Resources } from './pages/Resources';
 import { Rooms } from './pages/Rooms';
+import { Broken, Loading, NotFound } from './ui/Screens';
 import { Shell } from './ui/Shell';
 
-export const routes: RouteObject[] = [
+const pages: RouteObject[] = [
   { path: '/', element: <Landing /> },
   { path: '/login', element: <Login /> },
+  { path: '/credits', element: <Credits /> },
   {
     element: <Shell />,
     children: [
-      { path: '/dashboard', element: <Board /> },
+      { path: '/dashboard', element: <Dashboard /> },
       { path: '/projects', element: <Projects /> },
       { path: '/projects/new', element: <NewProject /> },
       { path: '/projects/:projectId', element: <ProjectDetail /> },
@@ -44,10 +46,14 @@ export const routes: RouteObject[] = [
     path: '/portfolio/:username/:theme?',
     lazy: async () => ({ Component: (await import('./pages/PortfolioShowcase')).PortfolioShowcase }),
   },
-  // Anciennes adresses, réunies dans les annonces.
+  // Anciennes adresses, réunies sur une page.
   { path: '/opportunities', element: <Navigate to="/annonces" replace /> },
   { path: '/internships', element: <Navigate to="/annonces" replace /> },
-  { path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: <NotFound /> },
+];
+
+export const routes: RouteObject[] = [
+  { errorElement: <Broken />, hydrateFallbackElement: <Loading />, children: pages },
 ];
 
 const router = createBrowserRouter(routes);

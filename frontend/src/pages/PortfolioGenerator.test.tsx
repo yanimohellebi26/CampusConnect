@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { webUrl } from '../lib/portfolio';
 import { PortfolioColorful } from './PortfolioColorful';
@@ -18,7 +19,7 @@ describe('générateur de portfolio', () => {
   it.each(['Minimal', 'Sombre', 'Coloré', 'Classique', 'Verre'])(
     "affiche les données saisies dans l'aperçu du thème %s",
     (theme) => {
-      render(<PortfolioEditor initial={DEMO_PORTFOLIO} />);
+      render(<PortfolioEditor initial={DEMO_PORTFOLIO} />, { wrapper: MemoryRouter });
       fireEvent.click(screen.getByRole('button', { name: theme }));
       type(screen.getByLabelText('Nom complet'), 'Inès Benali');
       type(screen.getAllByLabelText('Titre')[0], 'Carte des bibliothèques');
@@ -38,7 +39,7 @@ describe('générateur de portfolio', () => {
   );
 
   it('laisse taper une virgule dans les technologies', () => {
-    render(<PortfolioEditor initial={DEMO_PORTFOLIO} />);
+    render(<PortfolioEditor initial={DEMO_PORTFOLIO} />, { wrapper: MemoryRouter });
     const input = screen.getAllByLabelText<HTMLInputElement>(/^Technologies/)[0];
     type(input, 'React,');
     expect(input.value).toBe('React,');

@@ -1,5 +1,4 @@
 import { useEffect, useId, type ReactElement, type ReactNode } from 'react';
-import { Search } from 'lucide-react';
 
 export function usePageTitle(title: string) {
   useEffect(() => {
@@ -7,14 +6,11 @@ export function usePageTitle(title: string) {
   }, [title]);
 }
 
-export function PageHead({ title, intro, children }: { title: string; intro?: string; children?: ReactNode }) {
+export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   usePageTitle(title);
   return (
-    <header className="page__head">
-      <div>
-        <h1 className="big">{title}</h1>
-        {intro && <p className="page__intro">{intro}</p>}
-      </div>
+    <header className="pagetitle">
+      <h1>{title}</h1>
       {children}
     </header>
   );
@@ -54,8 +50,8 @@ export function FormError({ error }: { error: Error | null }) {
   ) : null;
 }
 
-/** Contenu d'une requête : attente, panne avec relance, puis les données. */
-export function Loaded<T>({
+/** Contenu d'une requête : attente avec la place réservée, panne avec relance, puis les données. */
+export function QueryState<T>({
   query,
   children,
 }: {
@@ -65,69 +61,71 @@ export function Loaded<T>({
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.error) {
     return (
-      <div className="empty" role="alert">
-        <h2 className="mid">Impossible de lire le panneau</h2>
+      <Notice title="Le serveur n’a pas répondu" alert>
         <p>{query.error.message}</p>
-        <button type="button" className="btn" onClick={() => query.refetch()}>
+        <button type="button" className="button" onClick={() => query.refetch()}>
           Réessayer
         </button>
-      </div>
+      </Notice>
     );
   }
+  return <Waiting />;
+}
+
+export function Waiting() {
   return (
-    <p className="muted" role="status">
-      Chargement…
-    </p>
+    <div className="waiting" role="status">
+      <span className="sr-only">Chargement…</span>
+      {[0, 1, 2, 3].map((line) => (
+        <span key={line} className="waiting__line" />
+      ))}
+    </div>
   );
 }
 
-export function Empty({ title, children }: { title: string; children: ReactNode }) {
+export function Notice({
+  title,
+  level = 2,
+  alert = false,
+  children,
+}: {
+  title: string;
+  /** 1 quand le message est tout ce que montre la page. */
+  level?: 1 | 2;
+  alert?: boolean;
+  children: ReactNode;
+}) {
+  const Heading = level === 1 ? 'h1' : 'h2';
   return (
-    <div className="empty">
-      <h2 className="mid">{title}</h2>
+    <div className="notice" role={alert ? 'alert' : undefined}>
+      <Heading>{title}</Heading>
       {children}
     </div>
   );
 }
 
-interface FiltersProps<T extends string> {
-  search: string;
-  onSearch: (value: string) => void;
-  searchLabel: string;
-  choices: readonly T[];
-  choice: T | null;
-  onChoice: (value: T | null) => void;
-  allLabel: string;
+/** Une ligne telle qu'elle sortira dans la liste, pendant qu'on remplit le formulaire. Elle ne se clique pas. */
+export function Preview({ children }: { children: ReactNode }) {
+  return (
+    <aside className="preview" aria-label="Aperçu">
+      <h2>Aperçu dans la liste</h2>
+      <ul ref={(list) => list?.setAttribute('inert', '')}>{children}</ul>
+    </aside>
+  );
 }
 
-export function Filters<T extends string>(props: FiltersProps<T>) {
-  const { search, onSearch, searchLabel, choices, choice, onChoice, allLabel } = props;
+/** Une adresse e-mail, coupée après l’arobase quand la place manque. */
+export function Address({ value }: { value: string }) {
+  const [name, ...domain] = value.split('@');
   return (
-    <div className="filters" role="search">
-      <div className="filters__search">
-        <Search className="filters__icon" size={18} aria-hidden="true" />
-        <input
-          type="search"
-          className="input filters__input"
-          aria-label={searchLabel}
-          placeholder={searchLabel}
-          value={search}
-          onChange={(event) => onSearch(event.target.value)}
-        />
-      </div>
-      <div className="chips">
-        {[null, ...choices].map((value) => (
-          <button
-            key={value ?? allLabel}
-            type="button"
-            className="chip"
-            aria-pressed={choice === value}
-            onClick={() => onChoice(value)}
-          >
-            {value ?? allLabel}
-          </button>
-        ))}
-      </div>
-    </div>
+    <>
+      {name}
+      {domain.length > 0 && (
+        <>
+          @<wbr />
+          {domain.join('@')}
+        </>
+      )}
+    </>
   );
 }

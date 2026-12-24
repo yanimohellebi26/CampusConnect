@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { create } from 'zustand';
 import { answerByWords, ask, MAX_QUESTION, type AssistantAnswer } from '../campus/assistant';
 import { buildCatalog, type CardType } from '../campus/catalog';
@@ -31,17 +31,11 @@ useSession.subscribe((state, previous) => {
   if (state.mode !== previous.mode) useAssistant.setState({ exchanges: [], isOpen: false });
 });
 
-const PAPER: Record<CardType, string> = {
-  projet: 'poster--sky',
-  evenement: 'poster--rose',
-  cours: 'poster--paper',
-  annonce: 'poster--paper',
-};
 const TYPE: Record<CardType, string> = {
   projet: 'Projet',
   evenement: 'Agenda',
   cours: 'Cours',
-  annonce: 'Annonce',
+  annonce: 'Offre',
 };
 
 const SUGGESTIONS = [
@@ -103,76 +97,74 @@ export function Assistant() {
   };
 
   return (
-    <aside className="assistant" aria-label="Recherche">
-      <div className="assistant__head">
-        <h2 className="mid">Je cherche…</h2>
-        <button type="button" className="iconbtn" aria-label="Fermer la recherche" onClick={close}>
+    <aside className="finder" aria-label="Recherche">
+      <div className="finder__head">
+        <h2>Rechercher</h2>
+        <button type="button" className="finder__close" aria-label="Fermer la recherche" onClick={close}>
           <X size={22} aria-hidden="true" />
         </button>
       </div>
-      <div className="assistant__log" aria-live="polite">
+      <form className="finder__form" onSubmit={onSubmit}>
+        <input
+          ref={input}
+          aria-label="Votre demande"
+          placeholder="Ex. un projet en Python avec une place"
+          maxLength={MAX_QUESTION}
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+        />
+        <button type="submit" className="button" disabled={isWaiting || !question.trim()}>
+          Chercher
+        </button>
+      </form>
+      <div className="finder__log" aria-live="polite">
         {exchanges.length === 0 && (
-          <div>
-            <p>Dites ce que vous voulez faire. La réponse, ce sont des affiches du panneau.</p>
-            <div className="assistant__suggestions">
+          <>
+            <p>Dans les projets, l’agenda, les cours et les offres. Vous pouvez écrire une phrase entière.</p>
+            <ul className="finder__examples">
               {SUGGESTIONS.map((suggestion) => (
-                <button key={suggestion} type="button" className="suggestion" onClick={() => void send(suggestion)}>
-                  {suggestion}
-                </button>
+                <li key={suggestion}>
+                  <button type="button" onClick={() => void send(suggestion)}>
+                    {suggestion}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
             {!isMember && (
-              <p className="assistant__by" style={{ marginTop: 16 }}>
-                Votre demande est lue par Google Gemini. N’y mettez rien de personnel.
-              </p>
+              <p className="quiet">Votre demande est lue par Google Gemini. N’y mettez rien de personnel.</p>
             )}
-          </div>
+          </>
         )}
         {exchanges.map(({ question: asked, answer }, index) => (
-          <div key={index} className="assistant__turn" ref={index === exchanges.length - 1 ? last : undefined}>
-            <p className="assistant__question">{asked}</p>
+          <div key={index} className="finder__turn" ref={index === exchanges.length - 1 ? last : undefined}>
+            <h3>{asked}</h3>
             {answer ? (
               <>
-                {answer.notice && <p className="assistant__by">{answer.notice}</p>}
+                {answer.notice && <p className="quiet">{answer.notice}</p>}
                 <p>{answer.message}</p>
-                {answer.cards.map((card) => (
-                  <Link
-                    key={card.id}
-                    to={card.href}
-                    className={`found ${PAPER[card.type]}`}
-                    // Sur téléphone, le panneau couvre la page : on le ferme pour voir l'affiche.
-                    onClick={() => window.matchMedia?.('(max-width: 899px)').matches && close()}
-                  >
-                    <span className="found__title">{card.title}</span>
-                    <span className="small">
-                      {TYPE[card.type]} : {card.detail}
-                    </span>
-                    {card.reason && <span className="small">{card.reason}</span>}
-                  </Link>
-                ))}
+                <ul className="finder__found">
+                  {answer.cards.map((card) => (
+                    <li key={card.id}>
+                      {/* Sur téléphone, le panneau couvre la page : on le ferme pour voir la fiche. */}
+                      <Link to={card.href} onClick={() => window.matchMedia?.('(max-width: 899px)').matches && close()}>
+                        {card.title}
+                      </Link>
+                      <p>
+                        {TYPE[card.type]}, {card.detail}
+                      </p>
+                      {card.reason && <p>{card.reason}</p>}
+                    </li>
+                  ))}
+                </ul>
               </>
             ) : (
-              <p className="muted" role="status">
-                Je parcours le panneau…
+              <p className="quiet" role="status">
+                Recherche en cours…
               </p>
             )}
           </div>
         ))}
       </div>
-      <form className="assistant__form" onSubmit={onSubmit}>
-        <input
-          ref={input}
-          className="input"
-          aria-label="Votre demande"
-          placeholder="Un atelier sur Git"
-          maxLength={MAX_QUESTION}
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-        />
-        <button type="submit" className="btn" aria-label="Chercher" disabled={isWaiting || !question.trim()}>
-          <ArrowUp size={20} aria-hidden="true" />
-        </button>
-      </form>
     </aside>
   );
 }

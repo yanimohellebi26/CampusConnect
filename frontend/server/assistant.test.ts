@@ -49,7 +49,7 @@ describe('assistant', () => {
     expect(response.status).toBe(200);
     expect(await answerOf(response)).toMatchObject({
       mode: 'modele',
-      cards: [{ title: 'Le correcteur de SQL', href: '/projects/correcteur-sql', type: 'projet' }],
+      cards: [{ title: 'Correcteur SQL pour les TD', href: '/projects/correcteur-sql', type: 'projet' }],
     });
     // L'outil respecte ses filtres : ni projet complet, ni autre catégorie.
     const result = seen[1].at(-1)?.content ?? '';
