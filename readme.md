@@ -34,7 +34,7 @@ Sur téléphone :
 | Partie | État |
 |---|---|
 | Mode visiteur | Tout le parcours sans compte : postuler, accepter une candidature, s'inscrire, créer un projet ou un événement, écrire dans un salon. Les changements restent dans le `localStorage` du navigateur. |
-| Comptes et API | API NestJS 11 et Prisma 6 sur PostgreSQL : comptes, projets et candidatures, événements et inscriptions, salons. Même interface que le mode visiteur. Les comptes sont ouverts sur la démo en ligne. Sans base de données reliée, la page d'entrée le dit et ne propose que le mode visiteur. |
+| Comptes et API | API NestJS 11 et Prisma 6 sur PostgreSQL : comptes, projets et candidatures, événements et inscriptions, salons. Même interface que le mode visiteur. Les comptes sont ouverts sur la démo en ligne. Un code de secours, montré à l'inscription, remplace un mot de passe oublié. La page `/confidentialite` dit ce qui est enregistré. Sans base de données reliée, la page d'entrée le dit et ne propose que le mode visiteur. |
 | Assistant | Le bouton « Rechercher » : Gemini choisit parmi les fiches du site. Sans clé, en panne ou au-delà de la limite, une recherche par mots prend le relais et l'interface l'annonce. |
 | Annonces et cours | Offres, retours de stage et fiches de cours sont des exemples écrits dans le code, y compris pour un compte. |
 | Portfolio | Un générateur à cinq thèmes, avec aperçu et export JSON. Rien n'est publié. |
@@ -134,14 +134,16 @@ npm run eval                        # 36 demandes, environ 80 appels à Gemini
 npm run eval -- --controle          # le jeu de contrôle
 ```
 
-- **API, 22 tests** : deux comptes, de l'inscription à la candidature acceptée ; un tiers reçoit 403 ; la dernière place n'est jamais donnée deux fois.
-- **Interface, 42 tests** : le parcours visiteur complet n'envoie aucune requête ; inscriptions, filtres, états vides, ouverture d'un compte, session expirée ; l'assistant avec un modèle simulé qui invente des identifiants, dépasse la limite ou ne répond pas ; les cinq thèmes.
+- **API, 28 tests** : deux comptes, de l'inscription à la candidature acceptée ; un tiers reçoit 403 ; la dernière place n'est jamais donnée deux fois ; un code de secours ne sert qu'une fois ; les créations sont limitées par jour, même simultanées.
+- **Interface, 46 tests** : le parcours visiteur complet n'envoie aucune requête ; inscriptions, filtres, états vides, ouverture d'un compte, mot de passe oublié, session expirée ; l'assistant avec un modèle simulé qui invente des identifiants, dépasse la limite ou ne répond pas ; les cinq thèmes.
 
 La [CI](.github/workflows/ci.yml) rejoue ces tests à chaque push, avec PostgreSQL, puis cherche des secrets dans tout l'historique avec gitleaks.
 
 ## Déploiement
 
 Un seul projet Vercel, dossier racine `frontend/` : l'interface, `/api/assistant` et `/api/v1`. Variables côté serveur : `VERTEX_API_KEY`, `VERTEX_PROJECT` et `VERTEX_LOCATION` pour l'assistant ; `DATABASE_URL` et `JWT_SECRET` pour ouvrir les comptes. Tant que ces deux-là manquent, `/api/v1/health` répond `{"accounts":false}` et seul le mode visiteur est proposé.
+
+`frontend/vercel.json` pose aussi les en-têtes de sécurité : la page ne charge de scripts, de styles et de données que depuis le site, et ne s'affiche dans aucun cadre. `npx vite preview` les applique au build local.
 
 ## Documentation
 

@@ -8,6 +8,7 @@ import { Credits } from './pages/Credits';
 import { Events, NewEvent } from './pages/Events';
 import { Dashboard, Landing } from './pages/Home';
 import { Login } from './pages/Login';
+import { Privacy } from './pages/Privacy';
 import { Profile } from './pages/Profile';
 import { ProjectDetail } from './pages/ProjectDetail';
 import { EditProject, NewProject } from './pages/ProjectForm';
@@ -21,6 +22,7 @@ const pages: RouteObject[] = [
   { path: '/', element: <Landing /> },
   { path: '/login', element: <Login /> },
   { path: '/credits', element: <Credits /> },
+  { path: '/confidentialite', element: <Privacy /> },
   {
     element: <Shell />,
     children: [

@@ -7,9 +7,11 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/auth.guard';
 import type { Me } from '../auth/auth.service';
+import { PageDto } from '../page.dto';
 import { ApplyDto, CreateProjectDto, UpdateProjectDto } from './projects.dto';
 import { ProjectsService, type ProjectView } from './projects.service';
 
@@ -18,8 +20,8 @@ export class ProjectsController {
   constructor(private readonly projects: ProjectsService) {}
 
   @Get()
-  list(@CurrentUser() me: Me): Promise<ProjectView[]> {
-    return this.projects.list(me.id);
+  list(@CurrentUser() me: Me, @Query() page: PageDto): Promise<ProjectView[]> {
+    return this.projects.list(me.id, page);
   }
 
   @Get(':id')

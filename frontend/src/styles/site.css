@@ -431,13 +431,14 @@ body {
   margin-top: 64px;
 }
 .offers li {
-  padding: 12px 0;
+  padding: 2px 0 12px;
   border-top: 1px solid var(--c-rule);
   color: var(--c-soft);
   font-size: 0.9375rem;
 }
 .offers a {
   display: block;
+  padding: 10px 0 4px;
   color: var(--c-text);
   font-size: 1rem;
   font-weight: 600;
@@ -793,8 +794,15 @@ body {
 .panel h2 {
   font-size: 1.25rem;
 }
-.panel .textbutton {
+.panel .textbutton,
+.panel > a:not(.button) {
   justify-self: start;
+}
+.panel > a:not(.button) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-underline-offset: 3px;
 }
 .applyform {
   display: grid;
@@ -947,7 +955,7 @@ body {
 .calendar__day {
   display: grid;
   place-items: center;
-  height: 32px;
+  height: 36px;
   border-radius: 4px;
   color: var(--c-text);
 }
@@ -1405,6 +1413,15 @@ body {
   padding-top: 32px;
   border-top: 1px solid var(--c-rule);
 }
+/* Compte ouvert : il ne reste qu'à noter le code, l'entrée en visiteur s'efface. */
+.entry__way:has(+ .entry__way--done) {
+  display: none;
+}
+.entry__way + .entry__way--done {
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: 0;
+}
 .entry__way h2 {
   font-size: 1.25rem;
   margin-bottom: 8px;
@@ -1414,6 +1431,21 @@ body {
 }
 .entry__way .form {
   margin-top: 18px;
+}
+.recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+.recovery__code {
+  flex-basis: 100%;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 .entry__photo {
   width: 100%;
@@ -1651,6 +1683,34 @@ body {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.prose {
+  max-width: 68ch;
+  line-height: 1.6;
+}
+.prose h2 {
+  margin: 36px 0 8px;
+  font-size: 1.25rem;
+}
+.prose p + p,
+.prose ul + p {
+  margin-top: 14px;
+}
+.prose ul {
+  margin-top: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.prose li + li {
+  margin-top: 4px;
+}
+.prose li::marker {
+  color: var(--c-field);
+}
+.prose a,
+.form a {
+  color: var(--c-link);
+  text-underline-offset: 3px;
+}
 .credits {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -1673,6 +1733,10 @@ body {
   height: 104px;
   object-fit: cover;
   border-radius: 4px;
+}
+.credits a {
+  display: inline-block;
+  padding: 9px 0;
 }
 .credits h2 {
   font-size: 1rem;
@@ -1844,10 +1908,10 @@ body {
   .lines li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding: 12px 0;
+    padding: 8px 0;
   }
   .lines a {
-    padding: 2px 0;
+    padding: 6px 0;
   }
   .follow {
     display: block;
@@ -1990,11 +2054,11 @@ body {
   }
   .others li {
     display: block;
-    padding: 10px 0;
+    padding: 4px 0 10px;
   }
   .others a {
     display: block;
-    padding: 4px 0 2px;
+    padding: 9px 0 3px;
   }
   .foot__in > span {
     flex-basis: 100%;
