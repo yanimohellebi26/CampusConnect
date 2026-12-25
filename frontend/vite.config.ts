@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react-swc';
 import { Readable } from 'node:stream';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import vercel from './vercel.json';
 
 /** En développement, sert /api/assistant comme le fait Vercel en production. */
 function assistantFunction(): Plugin {
@@ -39,6 +40,8 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: { '/api/v1': process.env.API_URL ?? 'http://localhost:3000' },
     },
+    // `vite preview` sert le build avec les en-têtes de la production : une règle trop stricte se voit avant la mise en ligne.
+    preview: { headers: Object.fromEntries(vercel.headers[0].headers.map(({ key, value }) => [key, value])) },
     test: { testTimeout: 10_000 },
   };
 });
