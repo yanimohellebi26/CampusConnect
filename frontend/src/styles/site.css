@@ -431,13 +431,14 @@ body {
   margin-top: 64px;
 }
 .offers li {
-  padding: 12px 0;
+  padding: 2px 0 12px;
   border-top: 1px solid var(--c-rule);
   color: var(--c-soft);
   font-size: 0.9375rem;
 }
 .offers a {
   display: block;
+  padding: 10px 0 4px;
   color: var(--c-text);
   font-size: 1rem;
   font-weight: 600;
@@ -793,8 +794,15 @@ body {
 .panel h2 {
   font-size: 1.25rem;
 }
-.panel .textbutton {
+.panel .textbutton,
+.panel > a:not(.button) {
   justify-self: start;
+}
+.panel > a:not(.button) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-underline-offset: 3px;
 }
 .applyform {
   display: grid;
@@ -947,7 +955,7 @@ body {
 .calendar__day {
   display: grid;
   place-items: center;
-  height: 32px;
+  height: 36px;
   border-radius: 4px;
   color: var(--c-text);
 }
@@ -1674,6 +1682,10 @@ body {
   object-fit: cover;
   border-radius: 4px;
 }
+.credits a {
+  display: inline-block;
+  padding: 9px 0;
+}
 .credits h2 {
   font-size: 1rem;
   font-weight: 600;
@@ -1844,10 +1856,10 @@ body {
   .lines li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding: 12px 0;
+    padding: 8px 0;
   }
   .lines a {
-    padding: 2px 0;
+    padding: 6px 0;
   }
   .follow {
     display: block;
@@ -1990,11 +2002,11 @@ body {
   }
   .others li {
     display: block;
-    padding: 10px 0;
+    padding: 4px 0 10px;
   }
   .others a {
     display: block;
-    padding: 4px 0 2px;
+    padding: 9px 0 3px;
   }
   .foot__in > span {
     flex-basis: 100%;
