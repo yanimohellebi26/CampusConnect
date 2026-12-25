@@ -21,7 +21,7 @@ export function UpcomingEvents({ events, onOpen }: { events: CampusEvent[]; onOp
           {withPoster.map((event) => (
             <li key={event.id} className="affiche">
               <Link to={`/events#${event.id}`} onClick={onOpen}>
-                <img src={eventPoster(event.id)!.src} alt="" width={420} height={594} />
+                <img src={eventPoster(event.id)!.src} srcSet={eventPoster(event.id)!.srcSet} sizes="222px" alt="" width={420} height={594} />
                 <span className="affiche__title">{event.title}</span>
               </Link>
               <p>

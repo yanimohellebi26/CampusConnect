@@ -228,7 +228,7 @@ export function Landing() {
               </div>
               <p className="intro__note">Sans inscription. C’est une démo : les personnes et les entreprises sont inventées.</p>
             </div>
-            {HOME_PHOTO && <img className="intro__photo" src={HOME_PHOTO.src} alt={HOME_PHOTO.alt} width={1200} height={800} />}
+            {HOME_PHOTO && <img className="intro__photo" src={HOME_PHOTO.src} srcSet={HOME_PHOTO.srcSet} sizes="(max-width: 860px) 100vw, 624px" alt={HOME_PHOTO.alt} width={1200} height={800} />}
           </section>
           <Overview projects={publicProjects} events={publicEvents} onOpen={open} />
         </div>

@@ -77,7 +77,7 @@ export function EventRow({ event, isDraft = false }: { event: CampusEvent; isDra
         </p>
         {!isDraft && <Actions event={event} />}
       </div>
-      {poster && <img className="event__poster" src={poster.src} alt="" width={420} height={594} loading="lazy" />}
+      {poster && <img className="event__poster" src={poster.src} srcSet={poster.srcSet} sizes="220px" alt="" width={420} height={594} loading="lazy" />}
     </li>
   );
 }

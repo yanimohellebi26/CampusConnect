@@ -43,7 +43,7 @@ export function ProjectRow({ project, onOpen }: { project: Project; onOpen?: () 
         </p>
         {own && <p className="project__own">{own}</p>}
       </div>
-      {photo && <img className="project__photo" src={photo.src} alt="" width={208} height={140} loading="lazy" />}
+      {photo && <img className="project__photo" src={photo.src} srcSet={photo.srcSet} sizes="210px" alt="" width={208} height={140} loading="lazy" />}
     </li>
   );
 }

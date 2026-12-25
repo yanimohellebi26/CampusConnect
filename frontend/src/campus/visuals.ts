@@ -4,18 +4,23 @@
  */
 import credits from '../data/credits.json';
 
-const files = import.meta.glob<string>('../assets/{photos,affiches}/*.webp', { eager: true, import: 'default' });
+const files = import.meta.glob<string>('../assets/{photos,affiches,petites/*}/*.webp', { eager: true, import: 'default' });
 
 export interface Visual {
   src: string;
   alt: string;
+  /** Petite version (480 px de large, 800 pour l'accueil), proposée au navigateur à côté de la grande. */
+  srcSet?: string;
 }
 
 const ALT: Record<string, string> = Object.fromEntries(credits.map(({ file, alt }) => [file, alt]));
 
 function visual(file: string): Visual | undefined {
   const src = files[`../assets/${file}`];
-  return src ? { src, alt: ALT[file] ?? '' } : undefined;
+  if (!src) return undefined;
+  const small = files[`../assets/petites/${file}`];
+  const [narrow, wide] = file === 'photos/accueil.webp' ? [800, 1400] : file.startsWith('affiches/') ? [480, 640] : [480, 1200];
+  return { src, alt: ALT[file] ?? '', srcSet: small && `${small} ${narrow}w, ${src} ${wide}w` };
 }
 
 export const projectPhoto = (id: string) => visual(`photos/${id}.webp`);
