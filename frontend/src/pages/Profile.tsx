@@ -8,6 +8,7 @@ import type { Me, ProfileInput } from '../campus/types';
 import { compactDate, plural, time } from '../lib/format';
 import { Avatar } from '../ui/Avatar';
 import { Address, Field, FormError, QueryState, usePageTitle } from '../ui/parts';
+import { RecoveryCode } from '../ui/RecoveryCode';
 
 function EditForm({ me, onClose }: { me: Me; onClose: () => void }) {
   const setMe = useSession((state) => state.setMe);
@@ -152,6 +153,43 @@ function MyThings({ me }: { me: Me }) {
   );
 }
 
+function RecoveryTool() {
+  const [isOpen, setOpen] = useState(false);
+  const reveal = useMutation({ mutationFn: accountApi.recoveryCode });
+  if (reveal.data) {
+    return (
+      <div>
+        <p>Notez-le : il remplace un mot de passe oublié.</p>
+        <RecoveryCode code={reveal.data.recoveryCode} />
+      </div>
+    );
+  }
+  if (!isOpen) {
+    return (
+      <button type="button" className="textbutton" onClick={() => setOpen(true)}>
+        Voir mon code de secours
+      </button>
+    );
+  }
+  return (
+    <form
+      className="applyform"
+      onSubmit={(event) => {
+        event.preventDefault();
+        reveal.mutate(String(new FormData(event.currentTarget).get('password')));
+      }}
+    >
+      <Field label="Votre mot de passe" hint="Il est demandé avant de montrer le code de secours.">
+        {(field) => <input {...field} type="password" name="password" required maxLength={72} autoComplete="current-password" />}
+      </Field>
+      <FormError error={reveal.error} />
+      <button type="submit" className="button button--quiet" disabled={reveal.isPending}>
+        Voir le code
+      </button>
+    </form>
+  );
+}
+
 function AccountTools() {
   const { mode, leave } = useSession();
   const navigate = useNavigate();
@@ -168,10 +206,12 @@ function AccountTools() {
     <section className="panel">
       <h2>{mode === 'member' ? 'Votre compte' : 'Votre visite'}</h2>
       {mode === 'visitor' && <p>Quitter efface vos changements de ce navigateur.</p>}
-        <button type="button" className="button button--quiet" disabled={quit.isPending} onClick={() => quit.mutate()}>
-          {mode === 'member' ? 'Se déconnecter' : 'Quitter la visite'}
-        </button>
-        {mode === 'member' && (
+      <button type="button" className="button button--quiet" disabled={quit.isPending} onClick={() => quit.mutate()}>
+        {mode === 'member' ? 'Se déconnecter' : 'Quitter la visite'}
+      </button>
+      {mode === 'member' && (
+        <>
+          <RecoveryTool />
           <button
             type="button"
             className="textbutton textbutton--alert"
@@ -182,7 +222,8 @@ function AccountTools() {
           >
             Supprimer mon compte
           </button>
-        )}
+        </>
+      )}
       <FormError error={quit.error ?? remove.error} />
     </section>
   );

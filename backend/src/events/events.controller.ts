@@ -7,9 +7,11 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/auth.guard';
 import type { Me } from '../auth/auth.service';
+import { PageDto } from '../page.dto';
 import { CreateEventDto } from './events.dto';
 import { EventsService, type EventView } from './events.service';
 
@@ -18,8 +20,8 @@ export class EventsController {
   constructor(private readonly events: EventsService) {}
 
   @Get()
-  list(@CurrentUser() me: Me): Promise<EventView[]> {
-    return this.events.list(me.id);
+  list(@CurrentUser() me: Me, @Query() page: PageDto): Promise<EventView[]> {
+    return this.events.list(me.id, page);
   }
 
   @Post()

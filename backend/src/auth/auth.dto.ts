@@ -40,7 +40,8 @@ export class LoginDto {
   password: string;
 }
 
-export class RegisterDto {
+/** Une adresse et un mot de passe choisi à l'instant. */
+class NewPasswordDto {
   @Transform(normalizeEmail)
   @IsEmail({}, { message: "L'adresse e-mail n'est pas valide." })
   @MaxLength(200, { message: "L'adresse e-mail est trop longue." })
@@ -52,7 +53,20 @@ export class RegisterDto {
   })
   @MaxBytes(72, 'Le mot de passe est trop long.')
   password: string;
+}
 
+export class ResetDto extends NewPasswordDto {
+  @Text('Code de secours', 1, 60)
+  code: string;
+}
+
+export class RecoveryCodeDto {
+  @IsString({ message: 'Le mot de passe est requis.' })
+  @Length(1, 200, { message: 'Le mot de passe est requis.' })
+  password: string;
+}
+
+export class RegisterDto extends NewPasswordDto {
   @Text('Prénom', 1, 60)
   firstName: string;
 

@@ -5,8 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { pageArgs, type PageDto } from '../page.dto';
 import { personSelect, toPerson, type Person } from '../people';
 import { PrismaService } from '../prisma.service';
+import { withinDailyQuota } from '../quota';
 import type {
   ApplyDto,
   CreateProjectDto,
@@ -89,12 +91,12 @@ function toView(project: ProjectRow, meId: string): ProjectView {
 export class ProjectsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(meId: string): Promise<ProjectView[]> {
+  async list(meId: string, page: PageDto): Promise<ProjectView[]> {
     const projects = await this.prisma.project.findMany({
       where: { visibility: 'CAMPUS' },
       include: projectInclude,
-      orderBy: { created_at: 'desc' },
-      take: 100,
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+      ...pageArgs(page),
     });
     return projects.map((project) => toView(project, meId));
   }
@@ -109,20 +111,30 @@ export class ProjectsService {
   }
 
   async create(meId: string, dto: CreateProjectDto): Promise<ProjectView> {
-    const project = await this.prisma.project.create({
-      data: {
-        user_id: meId,
-        title: dto.title,
-        description: dto.description,
-        tags: [dto.category],
-        technologies: dto.technologies,
-        open_places: dto.openPlaces,
-        status: 'ACTIVE',
-        visibility: 'CAMPUS',
-        members: { create: { user_id: meId, role: 'owner' } },
-      },
-      include: projectInclude,
-    });
+    const project = await withinDailyQuota(
+      this.prisma,
+      meId,
+      'projects',
+      (tx, since) =>
+        tx.project.count({
+          where: { user_id: meId, created_at: { gt: since } },
+        }),
+      (tx) =>
+        tx.project.create({
+          data: {
+            user_id: meId,
+            title: dto.title,
+            description: dto.description,
+            tags: [dto.category],
+            technologies: dto.technologies,
+            open_places: dto.openPlaces,
+            status: 'ACTIVE',
+            visibility: 'CAMPUS',
+            members: { create: { user_id: meId, role: 'owner' } },
+          },
+          include: projectInclude,
+        }),
+    );
     return toView(project, meId);
   }
 
@@ -170,9 +182,19 @@ export class ProjectsService {
       throw new ConflictException('Ce projet ne cherche plus personne.');
     }
     try {
-      await this.prisma.projectApplication.create({
-        data: { project_id: id, applicant_id: meId, message: dto.message },
-      });
+      await withinDailyQuota(
+        this.prisma,
+        meId,
+        'applications',
+        (tx, since) =>
+          tx.projectApplication.count({
+            where: { applicant_id: meId, created_at: { gt: since } },
+          }),
+        (tx) =>
+          tx.projectApplication.create({
+            data: { project_id: id, applicant_id: meId, message: dto.message },
+          }),
+      );
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

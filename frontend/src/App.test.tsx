@@ -156,7 +156,7 @@ describe('mode visiteur', () => {
     await router.navigate('/resources');
     fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'jointure' } });
     expect(await screen.findByRole('heading', { name: 'Les jointures SQL sans se tromper' })).toBeTruthy();
-    expect(document.querySelectorAll('.sheet')).toHaveLength(1);
+    await waitFor(() => expect(document.querySelectorAll('.sheet')).toHaveLength(1));
   });
 
   it('garde une offre, et la retrouve dans le suivi', async () => {
@@ -240,6 +240,70 @@ describe('entrée', () => {
     expect(await screen.findByText('Aucun projet pour l’instant')).toBeTruthy();
     expect(router.state.location.pathname).toBe('/projects');
     expect(requests).toContain('GET /api/v1/projects');
+  });
+
+  const ada = { id: 'u1', email: 'a@b.example', firstName: 'Ada', lastName: 'L', headline: '', bio: '', skills: [], createdAt: '' };
+  const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('informe avant l’inscription, puis montre le code de secours avant d’entrer', async () => {
+    replies['GET /api/v1/health'] = { body: { accounts: true } };
+    replies['POST /api/v1/auth/register'] = { status: 201, body: { ...ada, recoveryCode: 'AAAAA-BBBBB' } };
+    const router = await open('/login?nouveau', null);
+    const info = await screen.findByRole('link', { name: 'Ce que le site enregistre' });
+    expect(info.getAttribute('href')).toBe('/confidentialite');
+    fill('Prénom', 'Ada');
+    fill('Nom', 'L');
+    fill('Adresse e-mail', 'a@b.example');
+    fill('Mot de passe', 'un-long-secret');
+    fireEvent.click(screen.getByRole('button', { name: 'Créer le compte' }));
+    expect(await screen.findByText('AAAAA-BBBBB')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/login');
+    fireEvent.click(screen.getByRole('button', { name: 'J’ai noté le code' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'));
+    expect(useSession.getState().me).toEqual(ada);
+  });
+
+  it('remplace un mot de passe oublié, et dit quand le code est faux', async () => {
+    replies['GET /api/v1/health'] = { body: { accounts: true } };
+    replies['POST /api/v1/auth/reset'] = { status: 401, body: { message: 'Adresse ou code de secours incorrect.' } };
+    await open('/login', null);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mot de passe oublié' }));
+    fill('Adresse e-mail', 'a@b.example');
+    fill('Code de secours', 'faux');
+    fill('Nouveau mot de passe', 'un-autre-long-texte');
+    fireEvent.click(screen.getByRole('button', { name: 'Changer le mot de passe' }));
+    expect(await screen.findByText('Adresse ou code de secours incorrect.')).toBeTruthy();
+    replies['POST /api/v1/auth/reset'] = { body: { ...ada, recoveryCode: 'CCCCC-DDDDD' } };
+    fireEvent.click(screen.getByRole('button', { name: 'Changer le mot de passe' }));
+    expect(await screen.findByText('CCCCC-DDDDD')).toBeTruthy();
+  });
+
+  it('remontre le code de secours dans le profil, contre le mot de passe', async () => {
+    replies['GET /api/v1/me'] = { body: ada };
+    replies['GET /api/v1/projects'] = { body: [] };
+    replies['GET /api/v1/events'] = { body: [] };
+    replies['POST /api/v1/me/recovery-code'] = { body: { recoveryCode: 'EEEEE-FFFFF' } };
+    await open('/profile', 'member');
+    fireEvent.click(await screen.findByRole('button', { name: 'Voir mon code de secours' }));
+    fill('Votre mot de passe', 'un-long-secret');
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le code' }));
+    expect(await screen.findByText('EEEEE-FFFFF')).toBeTruthy();
+  });
+
+  it('lit toutes les pages d’une longue liste de projets', async () => {
+    const page = (from: number, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `p${from + i}`, title: `Projet ${from + i}`, description: '', category: 'Web', technologies: [], openPlaces: 1,
+        done: false, createdAt: '2026-01-01T00:00:00Z', author: { id: 'u2', name: 'Bo' }, members: [], isMine: false,
+        myApplication: null, applications: [],
+      }));
+    replies['GET /api/v1/me'] = { body: ada };
+    replies['GET /api/v1/events'] = { body: [] };
+    replies['GET /api/v1/projects'] = { body: page(0, 100) };
+    replies['GET /api/v1/projects?after=p99'] = { body: page(100, 3) };
+    await open('/projects', 'member');
+    await row('p102');
+    expect(document.querySelectorAll('.project')).toHaveLength(103);
   });
 
   it.each(['//pirate.example', 'https://pirate.example', '/\\pirate.example'])(

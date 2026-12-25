@@ -6,8 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import { pageArgs, type PageDto } from '../page.dto';
 import { personSelect, toPerson, type Person } from '../people';
 import { PrismaService } from '../prisma.service';
+import { withinDailyQuota } from '../quota';
 import type { CreateEventDto } from './events.dto';
 
 export interface EventView {
@@ -57,12 +59,12 @@ function toView(event: EventRow, meId: string): EventView {
 export class EventsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(meId: string): Promise<EventView[]> {
+  async list(meId: string, page: PageDto): Promise<EventView[]> {
     const events = await this.prisma.event.findMany({
       where: { ends_at: { gt: new Date() } },
       include: eventInclude(meId),
-      orderBy: { starts_at: 'asc' },
-      take: 100,
+      orderBy: [{ starts_at: 'asc' }, { id: 'asc' }],
+      ...pageArgs(page),
     });
     return events.map((event) => toView(event, meId));
   }
@@ -74,19 +76,29 @@ export class EventsService {
     if (dto.endsAt <= dto.startsAt) {
       throw new BadRequestException('La fin doit suivre le début.');
     }
-    const event = await this.prisma.event.create({
-      data: {
-        organizer_id: meId,
-        title: dto.title,
-        description: dto.description,
-        category: dto.category,
-        location: dto.location,
-        starts_at: dto.startsAt,
-        ends_at: dto.endsAt,
-        capacity: dto.capacity,
-      },
-      include: eventInclude(meId),
-    });
+    const event = await withinDailyQuota(
+      this.prisma,
+      meId,
+      'events',
+      (tx, since) =>
+        tx.event.count({
+          where: { organizer_id: meId, created_at: { gt: since } },
+        }),
+      (tx) =>
+        tx.event.create({
+          data: {
+            organizer_id: meId,
+            title: dto.title,
+            description: dto.description,
+            category: dto.category,
+            location: dto.location,
+            starts_at: dto.startsAt,
+            ends_at: dto.endsAt,
+            capacity: dto.capacity,
+          },
+          include: eventInclude(meId),
+        }),
+    );
     return toView(event, meId);
   }
 

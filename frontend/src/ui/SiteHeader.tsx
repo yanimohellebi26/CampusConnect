@@ -63,6 +63,7 @@ export function SiteFooter() {
     <footer className="foot">
       <div className="foot__in">
         <span>CampusConnect, projet étudiant. Personnes et entreprises inventées.</span>
+        <Link to="/confidentialite">Données personnelles</Link>
         <Link to="/credits">Crédits des images</Link>
         <a href="https://github.com/yanimohellebi26/CampusConnect">Code source</a>
         <button type="button" onClick={toggle}>

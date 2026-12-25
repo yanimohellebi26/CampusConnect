@@ -1,5 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+import { jwtSecret } from '../config';
 import { PrismaService } from '../prisma.service';
 
 const MINUTE = 60_000;
@@ -12,9 +13,12 @@ export const LIMITS = {
   signup: { max: 10, windowMs: 60 * MINUTE },
 } as const;
 
-/** L'adresse IP n'est gardée que sous forme d'empreinte, et une heure au plus. */
+/**
+ * L'adresse IP n'est gardée que sous forme d'empreinte, effacée au premier essai qui suit l'heure écoulée.
+ * L'empreinte dépend du secret du serveur : sans lui, on ne la retrouve pas en essayant toutes les adresses.
+ */
 const fingerprint = (text: string) =>
-  createHash('sha256').update(text).digest('hex').slice(0, 32);
+  createHmac('sha256', jwtSecret()).update(text).digest('hex').slice(0, 32);
 
 @Injectable()
 export class AttemptsService {

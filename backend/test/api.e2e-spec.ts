@@ -158,6 +158,67 @@ describe('API Campus Connect, sur un vrai PostgreSQL', () => {
       await login(PASSWORD).expect(429);
     });
 
+    it('remplace un mot de passe oublié avec le code de secours, une seule fois', async () => {
+      const ancienne = await account('Ines');
+      const shown = await ancienne
+        .post(`${API}/me/recovery-code`)
+        .send({ password: PASSWORD })
+        .expect(200);
+      const { recoveryCode } = shown.body as { recoveryCode: string };
+      expect(recoveryCode).toMatch(/^([0-9A-Z]{5}-){3}[0-9A-Z]{5}$/);
+
+      const email = 'ines@campus.example';
+      const nouveau = `${PASSWORD}, le second`;
+      const reset = (code: string) =>
+        request(app.getHttpServer())
+          .post(`${API}/auth/reset`)
+          .send({ email, code, password: nouveau });
+      await reset('00000-00000-00000-00000').expect(401);
+      // Recopié à la main : en minuscules et avec des espaces.
+      const done = await reset(
+        recoveryCode.toLowerCase().replaceAll('-', ' '),
+      ).expect(200);
+      expect(done.body).toMatchObject({ email });
+      expect(done.body).not.toMatchObject({ recoveryCode });
+
+      await reset(recoveryCode).expect(401);
+      // La session ouverte avec l'ancien mot de passe est fermée.
+      await ancienne.get(`${API}/me`).expect(401);
+      const login = (password: string) =>
+        request(app.getHttpServer())
+          .post(`${API}/auth/login`)
+          .send({ email, password });
+      await login(PASSWORD).expect(401);
+      await login(nouveau).expect(200);
+    });
+
+    it("donne le code à l'inscription, puis seulement contre le mot de passe", async () => {
+      const agent = request.agent(app.getHttpServer());
+      const created = await agent
+        .post(`${API}/auth/register`)
+        .send({ ...credentials('Ines'), firstName: 'I', lastName: 'B' })
+        .expect(201);
+      const reveal = (password: string) =>
+        agent.post(`${API}/me/recovery-code`).send({ password });
+      await reveal('mauvais').expect(403);
+      const shown = await reveal(PASSWORD).expect(200);
+      expect(created.body).toMatchObject(shown.body as object);
+      const me = await agent.get(`${API}/me`).expect(200);
+      expect(Object.keys(me.body as object)).not.toContain('recoveryCode');
+    });
+
+    it('limite les essais de code de secours', async () => {
+      await account('Ines');
+      const reset = () =>
+        request(app.getHttpServer()).post(`${API}/auth/reset`).send({
+          email: 'ines@campus.example',
+          code: 'AAAAA',
+          password: PASSWORD,
+        });
+      for (let i = 0; i < 8; i++) await reset().expect(401);
+      await reset().expect(429);
+    });
+
     it('modifie le profil puis supprime le compte', async () => {
       const ines = await account('Ines');
       const updated = await ines
@@ -310,6 +371,92 @@ describe('API Campus Connect, sur un vrai PostgreSQL', () => {
         .expect(400);
       await auteur.delete(`${API}/projects/${id}`).expect(204);
       await auteur.get(`${API}/projects/${id}`).expect(404);
+    });
+  });
+
+  describe('limites et pages', () => {
+    const idOf = async (email: string) =>
+      (await prisma.user.findUniqueOrThrow({ where: { email } })).id;
+
+    it('limite les projets par jour, même créés en même temps', async () => {
+      const auteur = await account('Auteur');
+      const responses = await Promise.all(
+        Array.from({ length: 7 }, () =>
+          auteur.post(`${API}/projects`).send(project),
+        ),
+      );
+      expect(responses.map((r) => r.status).sort()).toEqual([
+        201, 201, 201, 201, 201, 429, 429,
+      ]);
+      // La limite est par compte, et ne compte que les dernières 24 heures.
+      await publish(await account('Autre'));
+      await prisma.project.updateMany({
+        data: { created_at: new Date(Date.now() - 25 * 3600_000) },
+      });
+      await publish(auteur);
+    });
+
+    it('limite les événements et les candidatures par jour', async () => {
+      const ines = await account('Ines');
+      for (let i = 0; i < 5; i++) {
+        await ines.post(`${API}/events`).send(event).expect(201);
+      }
+      await ines.post(`${API}/events`).send(event).expect(429);
+
+      await account('Auteur');
+      const user_id = await idOf('auteur@campus.example');
+      await prisma.project.createMany({
+        data: Array.from({ length: 21 }, (_, i) => ({
+          id: `p${i}`,
+          user_id,
+          title: `Projet ${i}`,
+          description: 'Cherche du monde.',
+          status: 'ACTIVE' as const,
+          visibility: 'CAMPUS' as const,
+          open_places: 1,
+        })),
+      });
+      for (let i = 0; i < 20; i++) await apply(ines, `p${i}`);
+      await ines
+        .post(`${API}/projects/p20/applications`)
+        .send({ message: 'Une candidature de trop.' })
+        .expect(429);
+    });
+
+    it('rend tous les projets et événements, page après page', async () => {
+      const ines = await account('Ines');
+      const user_id = await idOf('ines@campus.example');
+      await prisma.project.createMany({
+        data: Array.from({ length: 120 }, (_, i) => ({
+          user_id,
+          title: `Projet ${i}`,
+          description: 'Même date pour tous : l’identifiant départage.',
+          visibility: 'CAMPUS' as const,
+          created_at: new Date('2026-01-01'),
+        })),
+      });
+      await prisma.event.createMany({
+        data: Array.from({ length: 120 }, (_, i) => ({
+          organizer_id: user_id,
+          title: `Événement ${i}`,
+          description: 'Tous à la même heure.',
+          category: 'Atelier',
+          location: 'B203',
+          starts_at: new Date(event.startsAt),
+          ends_at: new Date(event.endsAt),
+          capacity: 10,
+        })),
+      });
+      for (const path of ['projects', 'events']) {
+        const first = await ines.get(`${API}/${path}`).expect(200);
+        const ids = (first.body as Array<{ id: string }>).map(({ id }) => id);
+        expect(ids).toHaveLength(100);
+        const next = await ines
+          .get(`${API}/${path}?after=${ids[99]}`)
+          .expect(200);
+        ids.push(...(next.body as Array<{ id: string }>).map(({ id }) => id));
+        expect(new Set(ids).size).toBe(120);
+      }
     });
   });
 

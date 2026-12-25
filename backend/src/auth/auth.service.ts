@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -8,7 +9,13 @@ import { Prisma } from '@prisma/client';
 import { compare, hash } from 'bcryptjs';
 import { jwtSecret, SESSION_DAYS } from '../config';
 import { PrismaService } from '../prisma.service';
-import type { LoginDto, RegisterDto, UpdateProfileDto } from './auth.dto';
+import type {
+  LoginDto,
+  RegisterDto,
+  ResetDto,
+  UpdateProfileDto,
+} from './auth.dto';
+import { isRecoveryCode, recoveryCode, sessionMark } from './recovery';
 
 const BCRYPT_COST = 12;
 /** Comparée quand l'adresse est inconnue, pour que la réponse prenne le même temps. */
@@ -43,6 +50,9 @@ export interface Me {
   createdAt: string;
 }
 
+/** Compte qui vient de choisir un mot de passe : son code de secours lui est montré. */
+export type MeWithCode = Me & { recoveryCode: string };
+
 function toMe(user: MeRow): Me {
   return {
     id: user.id,
@@ -63,7 +73,7 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<Me> {
+  async register(dto: RegisterDto): Promise<MeWithCode> {
     const password_hash = await hash(dto.password, BCRYPT_COST);
     try {
       const user = await this.prisma.user.create({
@@ -79,7 +89,10 @@ export class AuthService {
         },
         select: meSelect,
       });
-      return toMe(user);
+      return {
+        ...toMe(user),
+        recoveryCode: recoveryCode({ id: user.id, password_hash }),
+      };
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -112,28 +125,75 @@ export class AuthService {
     return toMe(user);
   }
 
-  /** Compte de la session, ou null si le jeton est invalide ou le compte fermé. */
+  /** Remplace un mot de passe oublié. Le code ne sert qu'une fois : le nouveau mot de passe en donne un autre. */
+  async reset(dto: ResetDto): Promise<MeWithCode> {
+    const refusal = new UnauthorizedException(
+      'Adresse ou code de secours incorrect.',
+    );
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+      select: { id: true, password_hash: true, status: true },
+    });
+    if (!user?.password_hash || user.status !== 'ACTIVE') throw refusal;
+    if (!isRecoveryCode(user, dto.code)) throw refusal;
+
+    const password_hash = await hash(dto.password, BCRYPT_COST);
+    // La condition sur l'ancienne empreinte empêche deux usages simultanés du même code.
+    const { count } = await this.prisma.user.updateMany({
+      where: { id: user.id, password_hash: user.password_hash },
+      data: { password_hash, last_login_at: new Date() },
+    });
+    if (count === 0) throw refusal;
+    const updated = await this.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: meSelect,
+    });
+    return {
+      ...toMe(updated),
+      recoveryCode: recoveryCode({ id: user.id, password_hash }),
+    };
+  }
+
+  /** Remontre le code de secours, contre le mot de passe. */
+  async revealCode(userId: string, password: string): Promise<string> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, password_hash: true },
+    });
+    if (!user.password_hash || !(await compare(password, user.password_hash))) {
+      // 403 et non 401 : la session, elle, reste valable.
+      throw new ForbiddenException('Mot de passe incorrect.');
+    }
+    return recoveryCode(user);
+  }
+
+  /** Compte de la session, ou null si le jeton est invalide, le mot de passe changé ou le compte fermé. */
   async fromToken(token: string): Promise<Me | null> {
-    let id: string;
+    let payload: { sub: string; mark?: string };
     try {
-      const payload = await this.jwt.verifyAsync<{ sub: string }>(token, {
+      payload = await this.jwt.verifyAsync(token, {
         secret: jwtSecret(),
         algorithms: ['HS256'],
       });
-      id = payload.sub;
     } catch {
       return null;
     }
     const user = await this.prisma.user.findUnique({
-      where: { id },
-      select: meSelect,
+      where: { id: payload.sub },
+      select: { ...meSelect, password_hash: true },
     });
-    return user?.status === 'ACTIVE' ? toMe(user) : null;
+    return user?.status === 'ACTIVE' && payload.mark === sessionMark(user)
+      ? toMe(user)
+      : null;
   }
 
-  sign(userId: string): Promise<string> {
+  async sign(userId: string): Promise<string> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, password_hash: true },
+    });
     return this.jwt.signAsync(
-      { sub: userId },
+      { sub: userId, mark: sessionMark(user) },
       { secret: jwtSecret(), expiresIn: `${SESSION_DAYS}d` },
     );
   }
